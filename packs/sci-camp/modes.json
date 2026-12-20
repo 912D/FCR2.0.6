@@ -1,0 +1,38 @@
+{
+  "default": "quality",
+  "providers": {
+    "fast": "builtin",
+    "quality": "qwen4b"
+  },
+  "modes": {
+    "fast": {
+      "steps": [
+        { "stage": "filter", "agent": "filter_kind", "capability": "classify", "provider": "builtin" }
+      ]
+    },
+    "quality": {
+      "steps": [
+        { "stage": "translate", "agent": "translate_claim", "capability": "extract", "provider": "qwen4b" }
+      ]
+    },
+    "mixed": {
+      "steps": [
+        { "stage": "filter", "agent": "filter_kind", "capability": "classify", "provider": "builtin" },
+        { "stage": "translate", "agent": "translate_claim", "capability": "extract", "provider": "qwen4b" }
+      ]
+    },
+    "cascade": {
+      "steps": [
+        { "stage": "filter", "agent": "filter_kind", "capability": "classify", "provider": "builtin" }
+      ],
+      "escalate": {
+        "stage": "translate",
+        "agent": "translate_claim",
+        "capability": "extract",
+        "provider": "qwen4b",
+        "when_below": 0.7,
+        "always_labels": ["因果", "机制"]
+      }
+    }
+  }
+}

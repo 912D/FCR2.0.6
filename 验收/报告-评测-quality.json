@@ -1,0 +1,222 @@
+{
+  "mode": "quality",
+  "n": 20,
+  "ok": 15,
+  "abstain": 5,
+  "acc_ok": 0.8,
+  "acc_all": 0.7,
+  "abstain_recall": 1.0,
+  "wrong_but_confident": [
+    {
+      "id": "p4",
+      "gold": "机制",
+      "got": "因果",
+      "conf": 0.462
+    },
+    {
+      "id": "p5",
+      "gold": "机制",
+      "got": "性能",
+      "conf": 0.704
+    },
+    {
+      "id": "p8",
+      "gold": "因果",
+      "got": "机制",
+      "conf": 0.742
+    }
+  ],
+  "gold_counts": {
+    "比较": 3,
+    "机制": 3,
+    "因果": 3,
+    "泛化": 3,
+    "性能": 3,
+    "应弃权": 5
+  },
+  "matrix": {
+    "性能": {
+      "性能": 3
+    },
+    "泛化": {
+      "泛化": 3
+    },
+    "机制": {
+      "因果": 1,
+      "性能": 1,
+      "机制": 1
+    },
+    "比较": {
+      "比较": 3
+    },
+    "因果": {
+      "因果": 2,
+      "机制": 1
+    },
+    "None": {
+      "弃权": 5
+    }
+  },
+  "rows": [
+    {
+      "id": "p1",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9979974670847619
+    },
+    {
+      "id": "p2",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9969400358559755
+    },
+    {
+      "id": "p3",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9932496018140134
+    },
+    {
+      "id": "p4",
+      "gold": "机制",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.46218942184362793
+    },
+    {
+      "id": "p5",
+      "gold": "机制",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7043393671270273
+    },
+    {
+      "id": "p6",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7744319183352928
+    },
+    {
+      "id": "p7",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9780441845710119
+    },
+    {
+      "id": "p8",
+      "gold": "因果",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7421716513845446
+    },
+    {
+      "id": "p9",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7940092642852201
+    },
+    {
+      "id": "p10",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9927345799867625
+    },
+    {
+      "id": "p11",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.941705798318075
+    },
+    {
+      "id": "p12",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.998481630145141
+    },
+    {
+      "id": "p13",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.998980666005325
+    },
+    {
+      "id": "p14",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9995827121765745
+    },
+    {
+      "id": "p15",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.993482379598187
+    },
+    {
+      "id": "a1",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a2",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a3",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a4",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a5",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    }
+  ]
+}

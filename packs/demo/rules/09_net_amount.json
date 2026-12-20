@@ -1,0 +1,18 @@
+[
+  {
+    "id": "r09_net_amount",
+    "priority": 90,
+    "group": "pricing",
+    "description": "调用纯算子 math.mul（CallOp）算实付金额；call 走注入的 op_resolver",
+    "when": {"exists": "discount"},
+    "do": [
+      {
+        "call": {
+          "op": "math.mul",
+          "inputs": {"a": {"field": "amount"}, "b": {"field": "discount"}},
+          "output": "net_amount"
+        }
+      }
+    ]
+  }
+]

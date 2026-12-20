@@ -1,0 +1,115 @@
+/* 05 能力面板增量样式 —— g 曲线与子体表里通用组件够不到的那几处 */
+
+/* ------------------------------------------------------------ g 曲线
+   纵轴刻度用绝对定位对齐到 25% 一格的网格线上，所以它不给容器贡献宽度，
+   宽度要显式给；网格线用背景画，不额外占 DOM。 */
+
+.gchart {
+  --agents-plot-h: 220px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: var(--s-3);
+}
+
+.gchart-y {
+  position: relative;
+  height: var(--agents-plot-h);
+  font: var(--t-micro)/1 var(--mono);
+  color: var(--faint);
+}
+.gchart-y span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.gchart-y span:nth-child(1) { top: 0; }
+.gchart-y span:nth-child(2) { top: 25%; }
+.gchart-y span:nth-child(3) { top: 50%; }
+.gchart-y span:nth-child(4) { top: 75%; }
+.gchart-y span:nth-child(5) { top: 100%; }
+
+.gchart-plot {
+  position: relative;
+  height: var(--agents-plot-h);
+  border-bottom: 1px solid var(--hair-strong);
+  background-image: linear-gradient(180deg, var(--hair-strong) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.gchart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.gchart-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  opacity: .38;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.gchart-bar:hover { opacity: .8; }
+.gchart-bar.is-last { opacity: 1; }
+
+.gchart-mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--faint);
+  opacity: .6;
+  pointer-events: none;
+}
+
+.gchart-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font: var(--t-micro)/1 var(--mono);
+  color: var(--faint);
+}
+.gchart-x span { white-space: nowrap; }
+
+.glegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--s-4);
+  font-size: var(--t-tiny);
+  color: var(--muted);
+}
+.glegend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ 子体表 */
+
+.agents-id { color: var(--ink); }
+
+.agents-conf {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 132px;
+}
+.agents-conf .meter { flex: 1 1 auto; min-width: 56px; }
+
+.agents-eval { white-space: nowrap; }
+.agents-acc { color: var(--ink); font-weight: 600; }
+
+/* ------------------------------------------------------------ 响应式 */
+
+@media (max-width: 980px) {
+  .gchart { --agents-plot-h: 200px; }
+}
+
+@media (max-width: 620px) {
+  .gchart { --agents-plot-h: 168px; }
+  .gchart-bars { gap: 2px; }
+  .gchart-bar { border-radius: 2px 2px 0 0; }
+  .agents-conf { min-width: 108px; }
+  .agents-table th, .agents-table td { padding: 8px 10px; }
+}

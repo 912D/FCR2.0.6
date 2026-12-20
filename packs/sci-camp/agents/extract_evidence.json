@@ -1,0 +1,73 @@
+{
+  "id": "extract_evidence",
+  "scope": "pack:sci-camp",
+  "type": "prompt",
+  "spec": {
+    "system": "你是证据定位器。给一条论断和一段材料，判断材料里是否含能支撑它的证据，并给出证据种类。种类只能是：论文、数据集、实验记录、代码提交、人工标注、无。只输出 JSON，不要解释。",
+    "examples": [
+      {
+        "input": {
+          "claim": "模型比基线高 4 个点",
+          "text": "见 Table 3，同一划分下 ResNet 78.2 vs 74.1。"
+        },
+        "output": {
+          "kind": "论文",
+          "usable": "是"
+        }
+      },
+      {
+        "input": {
+          "claim": "样本效率提升",
+          "text": "作者口头说过效果不错，没有表格。"
+        },
+        "output": {
+          "kind": "无",
+          "usable": "否"
+        }
+      }
+    ],
+    "template": "论断：{{claim}}\n材料：{{text}}",
+    "decode": {
+      "mode": "choice",
+      "choices": [
+        "论文",
+        "数据集",
+        "实验记录",
+        "代码提交",
+        "人工标注",
+        "无"
+      ],
+      "field": "kind"
+    }
+  },
+  "capability": {
+    "kind": "extract",
+    "inputs": {
+      "claim": "text",
+      "text": "text"
+    },
+    "output": {
+      "kind": "text",
+      "usable": "text"
+    },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.45
+  },
+  "lineage": {
+    "created": "2026-12-04",
+    "eval": {
+      "acc": 0.7,
+      "n": 5
+    }
+  }
+}

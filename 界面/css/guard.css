@@ -1,0 +1,103 @@
+/* guard.css —— 守护层（服务哨兵横幅 + 空表建议框）
+ * 只用 style.css 的令牌，不写十六进制色值；颜色全部走 --warn / --danger 语义色。
+ */
+
+/* ------------------------------------------------------------ 顶部横幅 */
+
+.guard-banner {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 900;
+  display: none;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding: var(--s-3) var(--s-6);
+  font-size: var(--t-small);
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--g-fill-3);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+  box-shadow: var(--sh-2);
+  border-bottom: 1px solid var(--warn-line);
+}
+
+.guard-banner.is-open { display: flex; }
+
+.guard-banner.is-danger { border-bottom-color: var(--danger-line); }
+
+.guard-banner-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  font-size: var(--t-tiny);
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--warn-weak);
+}
+
+.guard-banner.is-danger .guard-banner-mark {
+  color: var(--danger);
+  background: var(--danger-weak);
+}
+
+.guard-banner-text { flex: 1 1 320px; min-width: 0; }
+.guard-banner-text b { font-weight: 600; }
+.guard-banner-text span { color: var(--body); }
+
+.guard-banner-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* 横幅会把内容压住：给它一个等高的占位，正文不被遮。 */
+body.has-guard-banner { padding-top: var(--guard-banner-h, 0px); }
+
+/* ------------------------------------------------------------ 空表建议框 */
+
+.guard-advise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-md);
+  border: 1px solid var(--warn-line);
+  background: var(--warn-weak);
+  font-size: var(--t-small);
+  line-height: 1.75;
+  color: var(--body);
+}
+
+.guard-advise-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guard-advise-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.guard-advise-note { color: var(--muted); }
+.guard-advise-note.is-err { color: var(--danger); }
+
+/* 写入成功后的确认行：与建议框同色系，不引入新语义色 */
+.guard-advise.is-done {
+  border-color: var(--ok-line);
+  background: var(--ok-weak);
+}
+.guard-advise.is-done .guard-advise-note { color: var(--ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  .guard-banner { transition: none; }
+}

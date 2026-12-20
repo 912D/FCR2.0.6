@@ -1,0 +1,64 @@
+{
+  "id": "grade_quality",
+  "scope": "pack:sci-camp",
+  "type": "prompt",
+  "spec": {
+    "system": "你是证据质量评级器。根据证据是否能定位、是否独立、是否与论断同一划分，给出等级。等级只能是：高、中、低。只输出 JSON，不要解释。",
+    "examples": [
+      {
+        "input": {
+          "text": "论文 Table 3，公开数据集，同一划分，给出随机种子。"
+        },
+        "output": {
+          "grade": "高"
+        }
+      },
+      {
+        "input": {
+          "text": "作者自述，无链接无表格，划分方式未说明。"
+        },
+        "output": {
+          "grade": "低"
+        }
+      }
+    ],
+    "template": "证据：{{text}}",
+    "decode": {
+      "mode": "choice",
+      "choices": [
+        "高",
+        "中",
+        "低"
+      ],
+      "field": "grade"
+    }
+  },
+  "capability": {
+    "kind": "classify",
+    "inputs": {
+      "text": "text"
+    },
+    "output": {
+      "grade": "text"
+    },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.45
+  },
+  "lineage": {
+    "created": "2026-12-04",
+    "eval": {
+      "acc": 0.7,
+      "n": 5
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "demo_judge",
+  "scope": "pack:demo",
+  "type": "prompt",
+  "spec": {
+    "system": "你是订单风险判定器。规则：区域为 north / east / south 时风险为 low；其余任何区域（含 mars、unknown 等）风险为 high。只输出 JSON，不要解释。",
+    "examples": [
+      {
+        "input": {
+          "text": "north"
+        },
+        "output": {
+          "label": "low"
+        }
+      },
+      {
+        "input": {
+          "text": "south"
+        },
+        "output": {
+          "label": "low"
+        }
+      },
+      {
+        "input": {
+          "text": "unknown"
+        },
+        "output": {
+          "label": "high"
+        }
+      }
+    ],
+    "template": "区域：{{text}}",
+    "decode": {
+      "mode": "choice",
+      "choices": [
+        "low",
+        "high"
+      ],
+      "field": "label"
+    }
+  },
+  "capability": {
+    "kind": "classify",
+    "inputs": {
+      "text": "text"
+    },
+    "output": {
+      "label": "text"
+    },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.7
+  },
+  "lineage": {
+    "created": "2026-11-30",
+    "eval": {
+      "acc": 0.86,
+      "n": 5
+    }
+  }
+}

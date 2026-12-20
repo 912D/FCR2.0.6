@@ -1,0 +1,23 @@
+[
+  {
+    "id": "r04_region_group",
+    "priority": 40,
+    "group": "classify",
+    "description": "如果就否则 + 或 + 比较：四个核心区域归 core，其余归 other",
+    "when": {"exists": "region"},
+    "do": [
+      {
+        "if": {
+          "field": "region",
+          "in": ["north", "east", "south", "west"]
+        },
+        "then": [
+          {"set": "region_group", "value": {"const": "core"}}
+        ],
+        "else": [
+          {"set": "region_group", "value": {"const": "other"}}
+        ]
+      }
+    ]
+  }
+]

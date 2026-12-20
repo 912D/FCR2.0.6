@@ -1,0 +1,15 @@
+.doc-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.doc-note { min-height: 20px; margin: 6px 0 12px; font-size: 13px; opacity: .9; }
+.doc-note.is-err { color: #c0392b; opacity: 1; }
+.doc-note.is-warn { color: #b9770e; opacity: 1; }
+.doc-meta { font-size: 13px; line-height: 1.7; }
+.doc-quote { font-size: 12px; opacity: .85; word-break: break-all; }
+.doc-fields td { vertical-align: top; }
+.doc-fieldname { white-space: nowrap; font-weight: 600; }
+.doc-picker { margin-top: 4px; }
+.doc-vrow { margin: 4px 0; }
+.doc-vtext { white-space: pre-wrap; }
+.doc-verdict-title { font-weight: 700; margin-bottom: 6px; }
+.doc-preview summary { cursor: pointer; }
+.doc-pre { white-space: pre-wrap; max-height: 220px; overflow: auto; background: rgba(127,127,127,.08); padding: 8px; border-radius: 6px; }
+.doc-list { display: flex; gap: 8px; flex-wrap: wrap; }

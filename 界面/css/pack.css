@@ -1,0 +1,53 @@
+/* 01 内容包面板增量样式 —— 通用组件不够用的那几处 */
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--g-sunken);
+  border: 1px solid var(--hair);
+}
+.check-row .lamp { margin-top: 6px; }
+.check-title { font-size: var(--t-small); font-weight: 550; color: var(--ink); line-height: 1.5; }
+.check-detail { margin-top: 2px; font-size: var(--t-tiny); color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+
+.rule-cell-id { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rule-cell-id .mono { color: var(--ink); font-size: var(--t-small); }
+.rule-cell-desc { margin-top: 3px; font-size: var(--t-tiny); color: var(--muted); line-height: 1.55; }
+
+.pack-layers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.pack-layer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--hair);
+  background: var(--g-sunken);
+}
+
+.pack-layer-tag {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.pack-layer.is-write .pack-layer-tag { color: var(--accent-ink); background: var(--accent-weak); border: 1px solid var(--accent-line); }
+.pack-layer.is-read .pack-layer-tag { color: var(--muted); background: var(--g-fill-2); border: 1px solid var(--hair-strong); }
+
+.pack-layer-body { display: flex; flex-direction: column; gap: 8px; font-size: var(--t-small); }
+.pack-layer-body b { color: var(--ink); font-weight: 600; }
+.pack-layer-body .mono { color: var(--muted); font-size: var(--t-tiny); overflow-wrap: anywhere; }
+
+@media (max-width: 980px) {
+  .pack-layers { grid-template-columns: minmax(0, 1fr); }
+}

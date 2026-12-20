@@ -1,0 +1,29 @@
+[
+  {
+    "id": "deals",
+    "name": "订单",
+    "schema": [
+      { "key": "name", "label": "客户", "type": "text" },
+      { "key": "amount", "label": "金额(元)", "type": "number" },
+      { "key": "region", "label": "区域", "type": "text" },
+      { "key": "vip", "label": "VIP", "type": "bool" },
+      { "key": "age", "label": "年龄", "type": "number" },
+      { "key": "visits", "label": "到访", "type": "number" },
+      { "key": "level", "label": "等级", "type": "text" },
+      { "key": "risk_score", "label": "风险分", "type": "number" },
+      { "key": "grade", "label": "档位", "type": "text" },
+      { "key": "note", "label": "备注", "type": "text" },
+      { "key": "label", "label": "标签", "type": "text" }
+    ]
+  },
+  {
+    "id": "orders",
+    "name": "明细",
+    "schema": [
+      { "key": "deal_id", "label": "订单", "type": "number" },
+      { "key": "status", "label": "状态", "type": "text" },
+      { "key": "qty", "label": "数量", "type": "number" },
+      { "key": "refunded", "label": "已退", "type": "bool" }
+    ]
+  }
+]

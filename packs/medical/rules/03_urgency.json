@@ -1,0 +1,106 @@
+[
+  {
+    "id": "r20_urgent_fever",
+    "priority": 200,
+    "group": "急诊标记",
+    "description": "体温 ≥ 40℃ → 立即急诊",
+    "when": {
+      "and": [
+        {
+          "field": "fever",
+          "ge": 40
+        },
+        {
+          "missing": "urgent"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "urgent",
+        "value": {
+          "const": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "r21_urgent_breathing",
+    "priority": 210,
+    "group": "急诊标记",
+    "description": "呼吸困难且体温 ≥ 39℃ → 急诊（8 种操作里的“如果就”嵌在条件里）",
+    "when": {
+      "and": [
+        {
+          "field": "difficulty_breathing",
+          "eq": true
+        },
+        {
+          "field": "fever",
+          "ge": 39
+        },
+        {
+          "missing": "urgent"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "urgent",
+        "value": {
+          "const": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "r22_urgent_chest",
+    "priority": 220,
+    "group": "急诊标记",
+    "description": "胸痛 → 急诊",
+    "when": {
+      "and": [
+        {
+          "field": "chest_pain",
+          "eq": true
+        },
+        {
+          "missing": "urgent"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "urgent",
+        "value": {
+          "const": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "r23_urgent_appendicitis",
+    "priority": 230,
+    "group": "急诊标记",
+    "description": "诊断=阑尾炎(疑似) → 急诊",
+    "when": {
+      "and": [
+        {
+          "field": "diagnosis",
+          "eq": "阑尾炎(疑似)"
+        },
+        {
+          "missing": "urgent"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "urgent",
+        "value": {
+          "const": true
+        }
+      }
+    ]
+  }
+]

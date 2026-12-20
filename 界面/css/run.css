@@ -1,0 +1,259 @@
+/* 04 运行面板 —— 规则队列 + trace 回放。
+   动效是这页的主体：一条 step 落下要像水滴，而不是像列表多一行。 */
+
+/* 两栏：左窄右宽，trace 是主角 */
+.run-layout {
+  display: grid;
+  grid-template-columns: 368px minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.run-badges { flex-wrap: wrap; }
+
+/* ------------------------------------------------------------ 规则队列 */
+
+.rules-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 62vh;
+  padding: var(--s-2);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.rule-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-3);
+  padding: 9px 12px 10px 18px;
+  border-radius: var(--r-md);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+/* 命中标记：一条从左侧注入的琥珀色棱。先收窄再展开，视线不用找。 */
+.rule-row::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 9px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: var(--r-pill);
+  background: var(--warn);
+  opacity: 0;
+  transform: scaleY(.25);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+.rule-row.is-done .rule-id,
+.rule-row.is-done .rule-cond { color: var(--faint); }
+
+.rule-row.is-active {
+  background: var(--warn-weak);
+  box-shadow: 0 0 0 1px var(--warn-line) inset;
+}
+.rule-row.is-active::before { opacity: 1; transform: none; }
+.rule-row.is-active .rule-id { color: var(--ink); font-weight: 600; }
+.rule-row.is-active .rule-cond { color: var(--body); }
+
+.rule-pri {
+  margin-top: 1px;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--g-sunken);
+  border: 1px solid var(--hair);
+  font-size: var(--t-micro);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rule-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rule-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.rule-id { font-size: var(--t-small); color: var(--ink); overflow-wrap: anywhere; }
+.rule-cond {
+  font-size: var(--t-tiny);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rule-actions { white-space: nowrap; }
+
+/* ------------------------------------------------------------ trace */
+
+.trace {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 264px;
+  max-height: 62vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.trace-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 264px;
+  padding: var(--s-6) var(--s-5);
+  text-align: center;
+  font-size: var(--t-small);
+}
+
+.trace-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: 11px var(--s-5) 13px;
+  border-bottom: 1px solid var(--hair);
+  animation: trace-drop .46s var(--ease-out) both;
+}
+.trace-item:last-child { border-bottom: 0; }
+
+/* 落点涟漪：从序号一侧荡开再淡出。缩放限制在自身盒内，不会撑出滚动区。 */
+.trace-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent-weak), transparent 62%);
+  opacity: 0;
+  transform-origin: 0 0;
+  animation: trace-ripple .7s var(--ease-out) both;
+}
+
+/* 最新一条：左侧一道强调色棱，随播放前移 */
+.trace-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleY(.3);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+.trace-item.is-current::before { opacity: 1; transform: none; }
+
+.trace-seq {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--hair-strong);
+  background: var(--g-fill-2);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease);
+}
+.trace-item.is-current .trace-seq {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-weak);
+}
+
+.trace-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trace-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.trace-rule { font-size: var(--t-small); color: var(--ink); overflow-wrap: anywhere; }
+.trace-detail { font-size: var(--t-tiny); color: var(--muted); overflow-wrap: anywhere; }
+
+.trace-fold { margin-top: 2px; }
+.trace-fold > summary {
+  cursor: pointer;
+  font-size: var(--t-micro);
+  color: var(--faint);
+  transition: color var(--dur-fast) var(--ease);
+}
+.trace-fold > summary:hover { color: var(--muted); }
+.trace-fold .json { max-height: 220px; margin-top: 6px; font-size: var(--t-micro); }
+
+/* stop / finish 不是写操作，退到最轻的一档 */
+.trace-item .badge-muted {
+  color: var(--faint);
+  border-color: var(--hair);
+  background: transparent;
+}
+
+@keyframes trace-drop {
+  0%   { opacity: 0; transform: translateY(-12px) scale(.985, 1.04); filter: blur(2px); }
+  55%  { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes trace-ripple {
+  0%   { opacity: 1; transform: scaleX(.15); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* ------------------------------------------------------------ 当前记录 */
+
+.state-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  min-height: 56px;
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+
+.state-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hair-strong);
+  background: var(--g-fill-2);
+  font-size: var(--t-tiny);
+  color: var(--ink);
+}
+.state-chip b { color: var(--muted); font-weight: 500; }
+.state-chip.is-null { color: var(--faint); background: transparent; border-style: dashed; }
+
+/* null = 写了但没落库；"" = 填了空串；缺键 = 规则没碰过。三者语义不同，字面也要不同。 */
+.state-chip.is-empty { color: var(--muted); background: transparent; }
+.state-chip.is-absent { color: var(--faint); background: transparent; border-style: dotted; opacity: .78; }
+
+/* 本步真的改了值的字段：抬起一下再落回 */
+.state-chip.is-changed { animation: chip-flash .8s var(--ease-out); }
+
+@keyframes chip-flash {
+  0%   { transform: translateY(-3px); border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-weak); }
+  100% { transform: none; border-color: var(--hair-strong); box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ------------------------------------------------------------ 本轮结果 */
+
+.run-result { padding: var(--s-4) var(--s-5) var(--s-5); }
+.run-result-hint { font-size: var(--t-small); color: var(--muted); }
+.run-result .table-wrap { max-height: 34vh; overflow: auto; scrollbar-width: thin; }
+.run-result .data-table td { vertical-align: top; }
+
+/* ------------------------------------------------------------ 响应式 */
+
+@media (max-width: 1099px) {
+  .run-layout { grid-template-columns: minmax(0, 1fr); }
+  .rules-pane { max-height: 42vh; }
+}
+
+@media (max-width: 620px) {
+  .rules-pane { max-height: none; }
+  .rule-cond { white-space: normal; overflow: visible; }
+  .trace-item { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .state-chips { padding-left: var(--s-4); padding-right: var(--s-4); }
+}

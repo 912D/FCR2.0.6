@@ -1,0 +1,278 @@
+/* 02 规则编辑器面板增量样式 —— 只补通用组件覆盖不到的那几处 */
+
+/* ------------------------------------------------------------ 版面 */
+
+.rules-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.rules-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+/* 顶栏是 sticky 的：右栏要停在它下面，否则会被顶栏压住 */
+.rules-side {
+  position: sticky;
+  top: calc(var(--s-4) * 2 + 52px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------ 规则条 */
+
+.rules-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.rules-bar-main {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.rules-bar-label {
+  flex: none;
+  font-size: var(--t-tiny);
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.rules-bar-select {
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.rules-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.rules-bar-status {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hair);
+  background: var(--g-sunken);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rules-bar-status.is-ok { color: var(--ok); border-color: var(--ok-line); background: var(--ok-weak); }
+.rules-bar-status.is-warn { color: var(--warn); border-color: var(--warn-line); background: var(--warn-weak); }
+.rules-bar-status.is-err { color: var(--danger); border-color: var(--danger-line); background: var(--danger-weak); }
+
+/* ------------------------------------------------------------ 操作 chip */
+
+.op-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.op-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  background: var(--g-fill-2);
+  color: var(--body);
+  font: 550 var(--t-small)/1 var(--font);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease);
+}
+.op-chip:hover { background: var(--g-fill-3); color: var(--ink); }
+
+.op-chip-dot {
+  width: 1em;
+  text-align: center;
+  font: 600 var(--t-small)/1 var(--mono);
+  color: var(--faint);
+}
+
+.op-chip.is-on {
+  border-color: var(--accent-line);
+  background: var(--accent-weak);
+  color: var(--accent-ink);
+}
+.op-chip.is-on .op-chip-dot { color: var(--accent); }
+
+/* 半亮：类型来自规则原有节点，chip 不负责删，所以用虚线把"不归我管"画出来 */
+.op-chip.is-partial {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+}
+.op-chip.is-partial .op-chip-dot { color: var(--accent-line); }
+
+/* ------------------------------------------------------------ 编辑器行 */
+
+.rules-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.rules-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.rules-row > .icon-btn { flex: none; margin-top: 3px; }
+
+.rules-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rules-cond-list,
+.rules-act-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.rules-cond,
+.rules-act {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--hair);
+  background: var(--g-sunken);
+}
+
+.rules-cond-head,
+.rules-act-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.rules-cond-head .select,
+.rules-act-head .select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 132px;
+}
+
+.rules-cond-body,
+.rules-act-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* 嵌套层：与外层的 sunken 拉开一层，层级才看得出 */
+.rules-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hair);
+  background: var(--g-fill-2);
+}
+
+.rules-set-field {
+  width: 124px;
+  flex: 0 0 auto;
+}
+
+/* id 是规则的身份；保存冲突时焦点会落在这里 */
+.rules-id-input {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.rules-levels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.rules-level-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.rules-level-row .input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------ 值编辑器 */
+
+.ve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.ve > .select {
+  width: auto;
+  flex: 0 0 auto;
+}
+.ve > .input {
+  width: 116px;
+  flex: 0 1 auto;
+  min-width: 80px;
+}
+.ve-type { min-width: 96px; }
+.ve-kind { min-width: 76px; }
+.ve-cmp { width: auto; flex: 0 0 auto; min-width: 72px; }
+.ve > .input.ve-num { width: 92px; }
+.ve > .input.ve-opid { width: 148px; }
+
+/* ------------------------------------------------------------ IR 预览与校验 */
+
+pre.json.rules-ir {
+  max-height: min(62vh, 560px);
+}
+
+.rules-warn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.rules-warn-list {
+  margin: 0;
+  padding-left: 1.25em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------ 响应式 */
+
+@media (max-width: 1160px) {
+  .rules-layout { grid-template-columns: minmax(0, 1fr); }
+  .rules-side { position: static; }
+}
+
+@media (max-width: 620px) {
+  .rules-bar-select { flex: 1 1 100%; max-width: none; }
+  .rules-bar-actions { margin-left: 0; width: 100%; }
+  .rules-cond,
+  .rules-act,
+  .rules-group { padding: var(--s-2); }
+  .rules-cond-head .select,
+  .rules-act-head .select { min-width: 0; flex: 1 1 auto; }
+}

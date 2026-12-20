@@ -1,0 +1,46 @@
+{
+  "id": "translate_claim",
+  "scope": "pack:sci-camp",
+  "type": "prompt",
+  "spec": {
+    "system": "你是研究语句的结构化翻译器（翻译库）。把句子翻译成 JSON：kind 是论断类型，claim 是论断原文（只保留可核验的那一句，最多 60 字）。不要解释。",
+    "examples": [
+      {
+        "input": { "text": "我们的模型在测试集上比基线高 4 个点。" },
+        "output": { "kind": "比较", "claim": "模型在测试集上比基线高 4 个点" }
+      },
+      {
+        "input": { "text": "加了等变结构后样本效率明显提升。" },
+        "output": { "kind": "机制", "claim": "等变结构提升样本效率" }
+      }
+    ],
+    "template": "句子：{{text}}",
+    "decode": {
+      "mode": "choice",
+      "labels_from": "labels.json",
+      "choices": ["性能", "泛化", "机制", "比较", "因果"],
+      "field": "kind"
+    }
+  },
+  "capability": {
+    "kind": "extract",
+    "inputs": { "text": "text" },
+    "output": { "kind": "text", "claim": "text" },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-4b-q4_k_m",
+    "version": "1.0.0",
+    "hash": "217002fa8008ef4f"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.45
+  },
+  "lineage": {
+    "created": "2026-12-12",
+    "eval": { "acc": 0.65, "n": 5 }
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "r02_discount_default",
+    "priority": 20,
+    "group": "normalize",
+    "description": "有/无 + 赋值：discount 缺失时补 1.0（无折扣）",
+    "when": {"missing": "discount"},
+    "do": [
+      {"set": "discount", "value": {"const": 1.0}}
+    ]
+  }
+]

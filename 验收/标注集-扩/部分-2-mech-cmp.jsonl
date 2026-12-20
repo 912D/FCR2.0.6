@@ -1,0 +1,40 @@
+{"id":"e-mech-01","text":"缩放点积注意力把打分除以维度平方根，避免 softmax 饱和，让梯度更顺畅地回传。","label":"机制","abstain":false,"why":"平方根缩放限制点积量级，防止 softmax 进入饱和区而梯度消失。","difficulty":"medium"}
+{"id":"e-mech-02","text":"批归一化将各层输入重新中心化并缩放，减小内部协变量偏移，使训练可以采用更大的学习率。","label":"机制","abstain":false,"why":"逐层标准化稳定了输入分布，因而允许更大的更新步长。","difficulty":"easy"}
+{"id":"e-mech-03","text":"GELU 用输入自身作近似门控，在负区间保留非零斜率，降低了神经元饱和死亡的风险。","label":"机制","abstain":false,"why":"平滑门控保留负区斜率，缓解神经元死亡。","difficulty":"medium"}
+{"id":"e-mech-04","text":"Kaiming 初始化根据每层扇入设置权重方差，使各层激活的方差在前向传播中大致保持不变。","label":"机制","abstain":false,"why":"按扇入定标权重，避免信号逐层放大或衰减。","difficulty":"medium"}
+{"id":"e-mech-05","text":"残差连接提供恒等映射的捷径，使梯度可以绕过非线性层直接回传，因此上百层的网络也能优化。","label":"机制","abstain":false,"why":"恒等捷径为梯度提供直通路径，缓解深层网络的优化困难。","difficulty":"easy"}
+{"id":"e-mech-06","text":"知识蒸馏以教师的软标签为监督，类别间的相对概率提供了更细的暗知识，帮助学生网络更好地收敛。","label":"机制","abstain":false,"why":"软标签携带类间相似性，提供了更丰富的监督信号。","difficulty":"medium"}
+{"id":"e-mech-07","text":"通道剪枝后对保留权重做微调，能让剩余卷积核重新分配容量，补偿被删通道损失的表征能力。","label":"机制","abstain":false,"why":"微调使保留权重重新适应稀疏结构，恢复部分精度。","difficulty":"medium"}
+{"id":"e-mech-08","text":"Focal Loss 给易分样本乘上小权重，把梯度预算集中到难例上，缓解了类别极不平衡带来的偏置。","label":"机制","abstain":false,"why":"降权易分样本，让损失与梯度聚焦于难分类样本。","difficulty":"medium"}
+{"id":"e-mech-09","text":"Mixup 在样本和标签之间做线性插值，迫使网络学习平滑的线性决策边界，从而增强了鲁棒性。","label":"机制","abstain":false,"why":"插值样本充当归纳偏置，抑制模型对单一模式的过度自信。","difficulty":"medium"}
+{"id":"e-mech-10","text":"随机擦除在输入上遮挡随机区域，迫使模型利用上下文推理，减轻了对局部纹理等捷径特征的依赖。","label":"机制","abstain":false,"why":"遮挡切断局部捷径，迫使模型学习更整体化的上下文特征。","difficulty":"medium"}
+{"id":"e-mech-11","text":"深度可分离卷积把空间聚合与通道变换拆成两步，大幅减少了乘加运算，因此适合在移动端部署。","label":"机制","abstain":false,"why":"卷积分解显著降低计算量，解释了它的轻量与高效。","difficulty":"easy"}
+{"id":"e-mech-12","text":"SE 模块用全局池化生成通道权重，再对特征图重标定，让网络自适应地强调信息量大的通道。","label":"机制","abstain":false,"why":"全局信息生成通道门控，实现自适应的特征校准。","difficulty":"easy"}
+{"id":"e-mech-13","text":"旋转位置编码把位置信息表示为复数旋转，使注意力点积能够直接反映 token 之间的相对距离。","label":"机制","abstain":false,"why":"旋转矩阵的乘积只依赖相对角度，注意力天然感知相对位置。","difficulty":"hard"}
+{"id":"e-mech-14","text":"分组查询注意力让若干查询头共享同一组键值头，减少了解码时键值缓存的读取量，因此吞吐更高。","label":"机制","abstain":false,"why":"共享键值头压缩缓存访问，降低了解码阶段的访存开销。","difficulty":"medium"}
+{"id":"e-mech-15","text":"稀疏专家层只激活路由得分最高的少数专家，使计算量不随总参数量线性增长，从而低成本扩展容量。","label":"机制","abstain":false,"why":"条件计算把参数量与单次前向的计算量解耦。","difficulty":"medium"}
+{"id":"e-mech-16","text":"词嵌入层与输出投影共享同一套权重，使词语表示在输入输出两端保持一致，同时压缩了模型参数量。","label":"机制","abstain":false,"why":"权重绑定让输入输出共享表示，并避免重复存储参数。","difficulty":"easy"}
+{"id":"e-mech-17","text":"Dropout 在训练时随机屏蔽部分神经元，阻止特征之间相互依赖，起到近似集成多种子网络的正则效果。","label":"机制","abstain":false,"why":"随机失活破坏特征共适应，发挥模型平均的正则作用。","difficulty":"easy"}
+{"id":"e-mech-18","text":"标签平滑把独热目标改成软分布，抑制模型对正确类别的过度自信，使预测概率的校准误差更小。","label":"机制","abstain":false,"why":"软化目标压制过度自信，改善输出概率的校准。","difficulty":"medium"}
+{"id":"e-mech-19","text":"学习率预热先在训练初期采用很小的步长，等梯度估计稳定后再逐步放大，从而避免早期发散。","label":"机制","abstain":false,"why":"初期小步长帮助模型平稳进入可优化区域。","difficulty":"easy"}
+{"id":"e-mech-20","text":"指数移动平均对历史权重做滑动平均，平滑了训练末期的震荡，使最终权重落在更平坦的区域。","label":"机制","abstain":false,"why":"权重平均滤除训练噪声，提升收敛解的稳定性。","difficulty":"medium"}
+{"id":"e-cmp-01","text":"在 GLUE 基准上，本文方法平均得分 89.2，高出 BERT-base 3.4 分。","label":"比较","abstain":false,"why":"给出相对 BERT-base 基线的正向差值。","difficulty":"easy"}
+{"id":"e-cmp-02","text":"与逐像素交叉熵相比，Dice 目标让分割网络在 Cityscapes 上的 mIoU 提高 2.6 个点。","label":"比较","abstain":false,"why":"以交叉熵为对照，报告 mIoU 的差值。","difficulty":"medium"}
+{"id":"e-cmp-03","text":"本方法消耗与 MobileNetV3 相当的 FLOPs，top-1 准确率却领先约 2.2 个百分点。","label":"比较","abstain":false,"why":"在与 MobileNetV3 相当的算力预算下比较准确率。","difficulty":"easy"}
+{"id":"e-cmp-04","text":"该模型与 Transformer 基线参数量相当时，在 WMT14 英德翻译上的 BLEU 高出 1.5。","label":"比较","abstain":false,"why":"控制参数量后与 Transformer 基线比较 BLEU。","difficulty":"medium"}
+{"id":"e-cmp-05","text":"相较于全参数微调，该低秩适配方案在常识推理任务上的准确率提升 3.1 分，并可训练参数更少。","label":"比较","abstain":false,"why":"与全参数微调对照，突出准确率更高且可训参数更少。","difficulty":"easy"}
+{"id":"e-cmp-06","text":"仅用 0.1% 的可训练参数，该适配方法的准确率就超过了全参数微调。","label":"比较","abstain":false,"why":"以极少可训参数实现反超，属于与全参数微调的比较。","difficulty":"easy"}
+{"id":"e-cmp-07","text":"在同等训练步数下，该优化器的收敛速度达到 Adam 的 1.6 倍。","label":"比较","abstain":false,"why":"相同步数预算下与 Adam 比较收敛速度。","difficulty":"medium"}
+{"id":"e-cmp-08","text":"相较于稠密模型，混合专家版本在相同激活参数量下取得了更低的验证困惑度。","label":"比较","abstain":false,"why":"控制激活参数量后与稠密模型比较困惑度。","difficulty":"medium"}
+{"id":"e-cmp-09","text":"ViT-H 在 ImageNet 上的分类错误率比 ResNet-152 低 4.3 个百分点。","label":"比较","abstain":false,"why":"与 ResNet-152 对照并给出错误率差值。","difficulty":"easy"}
+{"id":"e-cmp-10","text":"在 50% 稀疏度下，该剪枝方法仍优于 Magnitude 剪枝，准确率多出 1.8 个点。","label":"比较","abstain":false,"why":"同一稀疏度下与 Magnitude 剪枝比较精度。","difficulty":"medium"}
+{"id":"e-cmp-11","text":"在推理吞吐方面，经 TensorRT 部署的模型比原生 PyTorch 实现快 2.4 倍。","label":"比较","abstain":false,"why":"与原生 PyTorch 实现比较推理吞吐。","difficulty":"easy"}
+{"id":"e-cmp-12","text":"本方法的召回率高于 BM25 与稠密检索基线，而向量维度保持一致。","label":"比较","abstain":false,"why":"在同等向量维度条件下与两类检索基线比较召回。","difficulty":"medium"}
+{"id":"e-cmp-13","text":"与贪心解码相比，束搜索把该模型的 CIDEr 分数提高了 2.7。","label":"比较","abstain":false,"why":"以贪心解码为基线，报告 CIDEr 的提升量。","difficulty":"easy"}
+{"id":"e-cmp-14","text":"在同等显存占用下，FlashAttention 可支持的最大序列长度是常规实现的 4 倍。","label":"比较","abstain":false,"why":"同显存预算下与常规注意力实现比较可处理序列长度。","difficulty":"medium"}
+{"id":"e-cmp-15","text":"大批量训练时，LAMB 只需 SGD 一半的迭代次数就能达到相同的验证损失。","label":"比较","abstain":false,"why":"以 SGD 为对照，说明达到同等损失所需步数更少。","difficulty":"medium"}
+{"id":"e-cmp-16","text":"该声学模型在 LibriSpeech 上的词错误率较 Conformer 基线降低 0.8 个百分点。","label":"比较","abstain":false,"why":"与 Conformer 基线比较词错误率并给出差值。","difficulty":"medium"}
+{"id":"e-cmp-17","text":"标注预算相当时，半监督方法的 mAP 领先全监督基线 5.6 个点。","label":"比较","abstain":false,"why":"同等标注成本下与全监督基线比较 mAP。","difficulty":"medium"}
+{"id":"e-cmp-18","text":"引入相对位置偏置后，Transformer 的 BLEU 较原始版本提升约 1.2。","label":"比较","abstain":false,"why":"与未加偏置的原始版本比较翻译质量。","difficulty":"medium"}
+{"id":"e-cmp-19","text":"在 INT8 精度下，该量化模型的推理速度达到 FP16 基线的 1.9 倍。","label":"比较","abstain":false,"why":"与 FP16 基线比较量化后的推理速度。","difficulty":"easy"}
+{"id":"e-cmp-20","text":"扩散语言模型在生成质量上的 BERTScore 高于自回归基线。","label":"比较","abstain":false,"why":"与自回归基线比较生成质量指标。","difficulty":"medium"}

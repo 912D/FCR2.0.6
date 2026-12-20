@@ -1,0 +1,13 @@
+[
+  {
+    "id": "r11_final_amount",
+    "priority": 120,
+    "group": "finalize",
+    "description": "有/无 + 赋值：net_amount 存在则落最终金额，并把单标记为已处理（一条规则写多个字段）",
+    "when": {"exists": "net_amount"},
+    "do": [
+      {"set": "final_amount", "value": {"field": "net_amount"}},
+      {"set": "processed", "value": {"const": true}}
+    ]
+  }
+]

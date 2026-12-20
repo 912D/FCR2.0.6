@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "pack": "sci-camp",
+  "allow_abstain": true,
+  "labels": [
+    {"id": "performance", "name": "性能", "definition": "方法自身的绝对指标或效率数字。", "examples": ["我们的 mAP 达到 78.5。", "推理延迟从 45ms 降到 28ms。"]},
+    {"id": "generalization", "name": "泛化", "definition": "跨域、分布外或长尾上的表现。", "examples": ["换到医疗数据后性能明显退化。", "未见过的长尾类别召回仍有 0.8。"]},
+    {"id": "mechanism", "name": "机制", "definition": "解释为什么有效的内部结构或原理。", "examples": ["稀疏注意力降低了长序列的显存占用。", "等变结构提升了样本效率。"]},
+    {"id": "comparison", "name": "比较", "definition": "与基线或其它方法相比的差值。", "examples": ["比 ResNet 高 2.1 个点。", "同等算力下快 1.8 倍。"]},
+    {"id": "causality", "name": "因果", "definition": "A 导致 B 的因果陈述。", "examples": ["数据增强导致训练不稳定。", "标注噪声使得模型在边界样本上过拟合。"]}
+  ]
+}

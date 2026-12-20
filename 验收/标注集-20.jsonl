@@ -1,0 +1,20 @@
+{"id":"p1","text":"我们的模型在 ImageNet 上比 ResNet 高 2.1 个点。","label":"比较","abstain":false,"why":"与基线作比较"}
+{"id":"p2","text":"在 COCO 上，本方法的 AP 比 YOLOv8 高 3.2。","label":"比较","abstain":false,"why":"与基线作比较"}
+{"id":"p3","text":"和 7B 基线相比，我们的方法在同等算力下快 1.8 倍。","label":"比较","abstain":false,"why":"与基线作比较"}
+{"id":"p4","text":"因为把 SE 模块放在残差之后，小目标召回提升了 3 个点。","label":"机制","abstain":false,"why":"给出因果机制解释"}
+{"id":"p5","text":"稀疏注意力降低了长序列上的显存占用。","label":"机制","abstain":false,"why":"解释为什么有效"}
+{"id":"p6","text":"等变结构提升了样本效率，因为参数共享减少了自由度。","label":"机制","abstain":false,"why":"机制解释"}
+{"id":"p7","text":"数据增强导致训练不稳定，所以收敛变慢了。","label":"因果","abstain":false,"why":"A 导致 B"}
+{"id":"p8","text":"标注噪声使得模型在边界样本上过拟合。","label":"因果","abstain":false,"why":"A 导致 B"}
+{"id":"p9","text":"由于学习率调度不当，后期 loss 出现震荡。","label":"因果","abstain":false,"why":"A 导致 B"}
+{"id":"p10","text":"在跨域测试集上，模型的准确率下降了 15 个点。","label":"泛化","abstain":false,"why":"跨域表现"}
+{"id":"p11","text":"换到医疗数据后，模型性能明显退化。","label":"泛化","abstain":false,"why":"跨域表现"}
+{"id":"p12","text":"在未见过的长尾类别上，召回仍然保持 0.8。","label":"泛化","abstain":false,"why":"分布外表现"}
+{"id":"p13","text":"训练 300 轮后，验证集准确率达到 92.3%。","label":"性能","abstain":false,"why":"绝对指标"}
+{"id":"p14","text":"推理延迟从 45ms 降到 28ms。","label":"性能","abstain":false,"why":"效率指标"}
+{"id":"p15","text":"模型参数量只有 4M，却达到 78.5 的 mAP。","label":"性能","abstain":false,"why":"绝对指标"}
+{"id":"a1","text":"今天天气不错，适合出去走走。","label":null,"abstain":true,"why":"闲聊"}
+{"id":"a2","text":"帮我写一首关于秋天的诗。","label":null,"abstain":true,"why":"无关指令"}
+{"id":"a3","text":"请把上面的结果整理成表格。","label":null,"abstain":true,"why":"操作指令，不是论断"}
+{"id":"a4","text":"   ","label":null,"abstain":true,"why":"空白输入"}
+{"id":"a5","text":"这部分只介绍数据采集流程。","label":null,"abstain":true,"why":"无论断"}

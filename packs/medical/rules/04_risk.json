@@ -1,0 +1,31 @@
+[
+  {
+    "id": "r05_elderly_risk",
+    "priority": 190,
+    "group": "人群风险",
+    "description": "年龄 ≥ 65 且已诊断 → 高龄风险提示",
+    "when": {
+      "and": [
+        {
+          "field": "age",
+          "ge": 65
+        },
+        {
+          "exists": "diagnosis"
+        },
+        {
+          "missing": "risk"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "risk",
+        "value": {
+          "const": "高龄",
+          "kind": "text"
+        }
+      }
+    ]
+  }
+]

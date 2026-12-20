@@ -1,0 +1,20 @@
+[
+  {
+    "id": "r07_bulk_discount",
+    "priority": 70,
+    "group": "pricing",
+    "description": "或 + 算术：大额或 gold 档再减 0.05 折扣（折扣下限 0 由上游保证）",
+    "when": {
+      "or": [
+        {"field": "amount", "ge": 5000},
+        {"field": "tier", "eq": "gold"}
+      ]
+    },
+    "do": [
+      {
+        "set": "discount",
+        "value": {"arith": "-", "args": [{"field": "discount"}, {"const": 0.05}]}
+      }
+    ]
+  }
+]

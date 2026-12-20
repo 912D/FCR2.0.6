@@ -1,0 +1,12 @@
+[
+  {
+    "id": "r01_region_default",
+    "priority": 10,
+    "group": "normalize",
+    "description": "有/无 + 赋值：region 缺失时补 unknown",
+    "when": {"missing": "region"},
+    "do": [
+      {"set": "region", "value": {"const": "unknown"}}
+    ]
+  }
+]

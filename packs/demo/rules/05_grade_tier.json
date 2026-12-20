@@ -1,0 +1,19 @@
+[
+  {
+    "id": "r05_grade_tier",
+    "priority": 50,
+    "group": "classify",
+    "description": "分等级：按 amount 划 gold / silver / bronze（多条 Cmp 组成的 If 链）",
+    "when": {"exists": "amount"},
+    "do": [
+      {
+        "grade": "tier",
+        "levels": [
+          {"when": {"field": "amount", "ge": 5000}, "value": {"const": "gold"}},
+          {"when": {"field": "amount", "ge": 1000}, "value": {"const": "silver"}}
+        ],
+        "default": {"const": "bronze"}
+      }
+    ]
+  }
+]

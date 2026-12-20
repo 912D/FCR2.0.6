@@ -1,0 +1,12 @@
+[
+  {
+    "id": "r03_status_default",
+    "priority": 30,
+    "group": "normalize",
+    "description": "有/无 + 赋值：status 缺失时补 draft",
+    "when": {"missing": "status"},
+    "do": [
+      {"set": "status", "value": {"const": "draft"}}
+    ]
+  }
+]

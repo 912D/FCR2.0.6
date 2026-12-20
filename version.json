@@ -1,0 +1,11 @@
+{
+  "core": "2.5.0",
+  "control": "0.1.0",
+  "engine": "0.2.5",
+  "contract": "1.0.3",
+  "pack": "0.1.0",
+  "schema": "1.0.0",
+  "built_at": "2026-12-20",
+  "note": "core=A 外壳, control=规则编排, engine=B 引擎, contract=契约规范, pack=demo 内容包, schema=库结构",
+  "ui": "guard-2"
+}

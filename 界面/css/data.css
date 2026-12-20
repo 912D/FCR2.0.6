@@ -1,0 +1,55 @@
+/* 03 数据面板增量样式 —— 表格是主角：工具栏保持安静，排序列一眼可辨 */
+
+.data-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.data-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 440px;
+  margin-left: auto;
+}
+
+.data-toolbar-right .search { flex: 1 1 auto; }
+
+/* 与 seg 等高，工具栏不抢表格的注意力 */
+.data-toolbar .input { height: 32px; }
+
+/* card-foot 是 flex 容器，脚注要占满一行才能左右分列 */
+.card-foot .data-foot { flex: 1 1 auto; min-width: 0; width: 100%; }
+
+/* 宽表横向滚动，而不是把列挤成竖排 */
+.data-table.data-records td:not(.data-empty-cell) { white-space: nowrap; }
+
+/* 排序列：表头下缘一条强调线 + 整列淡染；升降序另有 ▲▼ 与 aria-sort，不只靠颜色 */
+.data-table th.data-col-sorted { box-shadow: inset 0 -2px 0 var(--accent); }
+.data-table td.data-col-sorted { background: var(--accent-weak); }
+
+.data-table td.data-empty-cell { padding: 0; border-bottom: 0; }
+
+/* 「未填」与「空」是两回事：前者是缺键/null（规则用 missing 判断），
+   后者是空字符串（规则用 eq "" 判断）。字面与字重都拉开。 */
+.data-table td.is-absent { color: var(--faint); }
+.data-table td.is-empty { color: var(--muted); font-style: italic; }
+
+.data-loading {
+  padding: var(--s-7) var(--s-5);
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+@media (max-width: 980px) {
+  .data-toolbar-right { max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .data-toolbar-right { flex: 1 1 100%; margin-left: 0; }
+}

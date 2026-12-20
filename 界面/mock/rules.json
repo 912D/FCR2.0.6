@@ -1,0 +1,368 @@
+[
+  {
+    "id": "r001_amount_grade",
+    "priority": 10,
+    "when": {
+      "type": "Cmp",
+      "op": ">=",
+      "left": { "type": "Field", "name": "amount" },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 10000 } }
+    },
+    "do": [
+      {
+        "type": "If",
+        "cond": {
+          "type": "Cmp",
+          "op": ">=",
+          "left": { "type": "Field", "name": "amount" },
+          "right": { "type": "Const", "value": { "kind": "number", "data": 50000 } }
+        },
+        "then": [
+          {
+            "type": "Set",
+            "field": "grade",
+            "value": { "type": "Const", "value": { "kind": "text", "data": "S" } }
+          }
+        ],
+        "otherwise": [
+          {
+            "type": "If",
+            "cond": {
+              "type": "Cmp",
+              "op": ">=",
+              "left": { "type": "Field", "name": "amount" },
+              "right": { "type": "Const", "value": { "kind": "number", "data": 10000 } }
+            },
+            "then": [
+              {
+                "type": "Set",
+                "field": "grade",
+                "value": { "type": "Const", "value": { "kind": "text", "data": "A" } }
+              }
+            ],
+            "otherwise": [
+              {
+                "type": "Set",
+                "field": "grade",
+                "value": { "type": "Const", "value": { "kind": "text", "data": "B" } }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "按金额分档：≥5 万 S，≥1 万 A，其余 B",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r002_region_risk",
+    "priority": 20,
+    "when": {
+      "type": "Or",
+      "args": [
+        {
+          "type": "Cmp",
+          "op": "==",
+          "left": { "type": "Field", "name": "region" },
+          "right": { "type": "Const", "value": { "kind": "text", "data": "华东" } }
+        },
+        {
+          "type": "Cmp",
+          "op": "==",
+          "left": { "type": "Field", "name": "region" },
+          "right": { "type": "Const", "value": { "kind": "text", "data": "华南" } }
+        }
+      ]
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "risk_score",
+        "value": {
+          "type": "Arith",
+          "op": "+",
+          "args": [
+            { "type": "Field", "name": "risk_score" },
+            { "type": "Const", "value": { "kind": "number", "data": 5 } }
+          ]
+        }
+      }
+    ],
+    "description": "华东/华南订单风险分 +5",
+    "gate": "gate_region_v1",
+    "group": "risk"
+  },
+  {
+    "id": "r003_vip_boost",
+    "priority": 30,
+    "when": {
+      "type": "And",
+      "args": [
+        {
+          "type": "Cmp",
+          "op": "==",
+          "left": { "type": "Field", "name": "vip" },
+          "right": { "type": "Const", "value": { "kind": "bool", "data": true } }
+        },
+        {
+          "type": "Cmp",
+          "op": ">=",
+          "left": { "type": "Field", "name": "amount" },
+          "right": { "type": "Const", "value": { "kind": "number", "data": 5000 } }
+        }
+      ]
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "level",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "优先" } }
+      }
+    ],
+    "description": "VIP 且金额 ≥5000 → 等级「优先」",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r004_new_customer",
+    "priority": 40,
+    "when": {
+      "type": "Cmp",
+      "op": "<=",
+      "left": { "type": "Field", "name": "visits" },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 1 } }
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "level",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "新客" } }
+      }
+    ],
+    "description": "到访 ≤1 次标记新客",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r005_high_risk",
+    "priority": 50,
+    "when": {
+      "type": "Or",
+      "args": [
+        {
+          "type": "Cmp",
+          "op": ">=",
+          "left": { "type": "Field", "name": "risk_score" },
+          "right": { "type": "Const", "value": { "kind": "number", "data": 80 } }
+        },
+        {
+          "type": "Cmp",
+          "op": ">=",
+          "left": { "type": "Field", "name": "amount" },
+          "right": { "type": "Const", "value": { "kind": "number", "data": 50000 } }
+        }
+      ]
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "note",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "人工复核" } }
+      }
+    ],
+    "description": "风险分 ≥80 或金额 ≥5 万 → 人工复核",
+    "gate": null,
+    "group": "risk"
+  },
+  {
+    "id": "r006_refund_scan",
+    "priority": 60,
+    "when": {
+      "type": "Cmp",
+      "op": ">",
+      "left": { "type": "Field", "name": "visits" },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 0 } }
+    },
+    "do": [
+      {
+        "type": "Foreach",
+        "table": "orders",
+        "item": "o",
+        "limit": 20,
+        "do": [
+          {
+            "type": "If",
+            "cond": {
+              "type": "Cmp",
+              "op": "==",
+              "left": { "type": "Field", "name": "o.status" },
+              "right": { "type": "Const", "value": { "kind": "text", "data": "退款" } }
+            },
+            "then": [
+              {
+                "type": "Set",
+                "field": "risk_score",
+                "value": {
+                  "type": "Arith",
+                  "op": "+",
+                  "args": [
+                    { "type": "Field", "name": "risk_score" },
+                    { "type": "Const", "value": { "kind": "number", "data": 10 } }
+                  ]
+                }
+              }
+            ],
+            "otherwise": []
+          }
+        ]
+      }
+    ],
+    "description": "遍历明细：退款单条风险分 +10",
+    "gate": null,
+    "group": "risk"
+  },
+  {
+    "id": "r007_medical_classify",
+    "priority": 70,
+    "when": {
+      "type": "Exists",
+      "field": "note"
+    },
+    "do": [
+      {
+        "type": "Infer",
+        "capability": "classify",
+        "persona": "judge_medical_v1",
+        "inputs": { "text": { "type": "Field", "name": "note" } },
+        "output": "label",
+        "params": { "temperature": 0.0 }
+      }
+    ],
+    "description": "有备注时调用子体分类（引擎不可用则 skip）",
+    "gate": "judge_medical_v1",
+    "group": "model"
+  },
+  {
+    "id": "r008_fill_level",
+    "priority": 80,
+    "when": {
+      "type": "Not",
+      "arg": { "type": "Exists", "field": "level" }
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "level",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "未定" } }
+      }
+    ],
+    "description": "等级为空 → 补「未定」",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r009_score_bump",
+    "priority": 90,
+    "when": {
+      "type": "Cmp",
+      "op": ">",
+      "left": { "type": "Field", "name": "amount" },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 0 } }
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "risk_score",
+        "value": {
+          "type": "CallOp",
+          "op_id": "math.add",
+          "inputs": {
+            "a": { "type": "Field", "name": "risk_score" },
+            "b": { "type": "Const", "value": { "kind": "number", "data": 1 } }
+          },
+          "params": {}
+        }
+      }
+    ],
+    "description": "风险分 +1（走纯算子 math.add）",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r010_age_segment",
+    "priority": 100,
+    "when": {
+      "type": "Cmp",
+      "op": ">=",
+      "left": { "type": "Field", "name": "age" },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 60 } }
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "grade",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "长者" } }
+      }
+    ],
+    "description": "年龄 ≥60 单独标档",
+    "gate": null,
+    "group": "default"
+  },
+  {
+    "id": "r011_double_amount",
+    "priority": 110,
+    "when": {
+      "type": "Cmp",
+      "op": ">",
+      "left": {
+        "type": "Arith",
+        "op": "*",
+        "args": [
+          { "type": "Field", "name": "amount" },
+          { "type": "Const", "value": { "kind": "number", "data": 2 } }
+        ]
+      },
+      "right": { "type": "Const", "value": { "kind": "number", "data": 100000 } }
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "note",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "大额双倍" } }
+      }
+    ],
+    "description": "条件里用算术：amount×2 > 10 万",
+    "gate": null,
+    "group": "risk"
+  },
+  {
+    "id": "r012_silent_customer",
+    "priority": 120,
+    "when": {
+      "type": "And",
+      "args": [
+        {
+          "type": "Cmp",
+          "op": "<",
+          "left": { "type": "Field", "name": "visits" },
+          "right": { "type": "Const", "value": { "kind": "number", "data": 3 } }
+        },
+        {
+          "type": "Not",
+          "arg": { "type": "Exists", "field": "note" }
+        }
+      ]
+    },
+    "do": [
+      {
+        "type": "Set",
+        "field": "note",
+        "value": { "type": "Const", "value": { "kind": "text", "data": "待唤醒" } }
+      }
+    ],
+    "description": "低到访且无备注 → 待唤醒",
+    "gate": null,
+    "group": "default"
+  }
+]

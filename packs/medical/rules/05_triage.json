@@ -1,0 +1,68 @@
+[
+  {
+    "id": "r45_department",
+    "priority": 350,
+    "group": "分诊",
+    "description": "模型判定推荐科室（子体 triage，5 选 1）",
+    "when": {
+      "and": [
+        {
+          "exists": "diagnosis"
+        },
+        {
+          "missing": "department"
+        }
+      ]
+    },
+    "do": [
+      {
+        "infer": {
+          "capability": "classify",
+          "persona": "triage_dept",
+          "inputs": {
+            "text": {
+              "field": "diagnosis"
+            },
+            "level": {
+              "field": "fever_level"
+            }
+          },
+          "output": "department"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r46_severity",
+    "priority": 360,
+    "group": "分诊",
+    "description": "模型判定病情等级（轻/中/重/待查）",
+    "when": {
+      "and": [
+        {
+          "exists": "diagnosis"
+        },
+        {
+          "missing": "severity"
+        }
+      ]
+    },
+    "do": [
+      {
+        "infer": {
+          "capability": "classify",
+          "persona": "triage_level",
+          "inputs": {
+            "text": {
+              "field": "diagnosis"
+            },
+            "urgent": {
+              "field": "urgent"
+            }
+          },
+          "output": "severity"
+        }
+      }
+    ]
+  }
+]

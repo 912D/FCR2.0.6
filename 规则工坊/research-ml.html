@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>规则工坊 · 科学训练营规则库</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161b21; --panel2:#1c222a; --line:#2a323c;
+    --fg:#e6ebf2; --fg2:#9aa7b4; --fg3:#66727f;
+    --acc:#4c8dff; --ok:#3ecf8e; --warn:#e8b339; --err:#f0616d;
+    --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:13px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);
+    border-radius:6px;padding:5px 10px;cursor:pointer}
+  button:hover{border-color:#3b4756;background:#222a34}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.primary:hover{background:#5f9bff}
+  button.ghost{background:transparent}
+  input,textarea,select{font:inherit;color:var(--fg);background:#0d1116;
+    border:1px solid var(--line);border-radius:5px;padding:6px 8px;width:100%}
+  textarea{font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical}
+  .app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+  header{display:flex;align-items:center;gap:12px;padding:0 14px;
+    border-bottom:1px solid var(--line);background:var(--panel)}
+  .brand{font-weight:700;letter-spacing:.3px}
+  .brand span{color:var(--acc)}
+  .meta{color:var(--fg3);font-size:12px}
+  .spacer{flex:1}
+  .main{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;min-height:0}
+  .col{min-height:0;overflow:auto}
+  .left{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+  .right{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+  .pad{padding:10px 12px}
+  .groups{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;
+    color:var(--fg2);cursor:pointer;background:#12171d}
+  .chip.on{background:#1e2a3a;border-color:#35507a;color:#cfe0ff}
+  .search{padding:0 12px 8px}
+  .list{flex:1;overflow:auto;padding:0 8px 12px}
+  .item{display:flex;gap:8px;align-items:baseline;padding:7px 8px;border-radius:6px;cursor:pointer;
+    margin-bottom:2px}
+  .item:hover{background:#1a2129}
+  .item.on{background:#1d2735;box-shadow:inset 0 0 0 1px #2f4463}
+  .pri{font-family:var(--mono);font-size:11px;color:var(--fg3);min-width:22px;text-align:right}
+  .rid{font-family:var(--mono);font-size:12px;color:#cfd8e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none;margin-top:6px}
+  .center{display:flex;flex-direction:column;min-height:0}
+  .toolbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .editor{flex:1;overflow:auto;padding:14px}
+  .row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:10px}
+  .row>label{color:var(--fg2);padding-top:6px;font-size:12px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{color:var(--fg3);font-size:11px;margin-top:3px}
+  h3{margin:0 0 8px;font-size:13px;color:var(--fg2);font-weight:600;letter-spacing:.4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+  .issues{display:flex;flex-direction:column;gap:6px}
+  .issue{display:flex;gap:8px;padding:7px 9px;border-radius:6px;background:#12171d;border:1px solid var(--line);font-size:12px}
+  .issue.err{border-color:#5a2a30;background:#1e1417}
+  .issue.warn{border-color:#584722;background:#1e1a12}
+  .issue .tag{font-size:11px;font-family:var(--mono);color:var(--fg3);flex:none}
+  .summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .pill{border-radius:999px;padding:3px 10px;font-size:12px;border:1px solid var(--line);color:var(--fg2)}
+  .pill.ok{color:#a9f0cd;border-color:#245c45;background:#10201a}
+  .pill.bad{color:#ffbcc0;border-color:#5a2a30;background:#1e1417}
+  .pill.warnP{color:#f3d79a;border-color:#584722;background:#1e1a12}
+  .dict{font-family:var(--mono);font-size:11.5px;color:var(--fg2);white-space:pre-wrap;word-break:break-all}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:4px 8px;font-size:12px;color:var(--fg2)}
+  .kv b{color:var(--fg3);font-weight:400}
+  .toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  .toast div{background:#1d2735;border:1px solid #35507a;border-radius:8px;padding:8px 12px;font-size:12px}
+  .empty{color:var(--fg3);text-align:center;padding:40px 10px;font-size:12px}
+  .whenview{font-family:var(--mono);font-size:11.5px;color:#b9c7d6;background:#0d1116;border:1px solid var(--line);
+    border-radius:6px;padding:8px;white-space:pre-wrap;max-height:150px;overflow:auto}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tab{padding:4px 10px;border-radius:6px;border:1px solid var(--line);cursor:pointer;font-size:12px;color:var(--fg2)}
+  .tab.on{background:#1e2a3a;border-color:#35507a;color:#cfe0ff}
+  .hidden{display:none!important}
+  @media (max-width:1100px){ .main{grid-template-columns:250px minmax(0,1fr) 280px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">规<span>则</span>工坊</div>
+    <div class="meta" id="meta">—</div>
+    <div class="spacer"></div>
+    <button class="ghost" id="btn-new">＋ 新建规则</button>
+    <button class="ghost" id="btn-import">导入规则</button>
+    <button class="ghost" id="btn-export">导出规则包 (.zip)</button>
+    <button class="primary" id="btn-check">校验</button>
+  </header>
+
+  <div class="main">
+    <aside class="col left">
+      <div class="groups" id="groups"></div>
+      <div class="search"><input id="q" placeholder="搜索 id / 说明 / 字段"></div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <section class="col center">
+      <div class="toolbar">
+        <span class="meta" id="crumb">未选择规则</span>
+        <div class="spacer"></div>
+        <button class="ghost" id="btn-dup">复制</button>
+        <button class="ghost" id="btn-del">删除</button>
+      </div>
+      <div class="editor" id="editor"><div class="empty">左侧选一条规则开始编辑</div></div>
+    </section>
+
+    <aside class="col right">
+      <div class="pad">
+        <div class="tabs">
+          <div class="tab on" data-tab="check">校验</div>
+          <div class="tab" data-tab="dict">字段字典</div>
+          <div class="tab" data-tab="pack">包概览</div>
+        </div>
+        <div id="tab-check">
+          <div class="summary" id="summary"></div>
+          <div class="issues" id="issues"></div>
+        </div>
+        <div id="tab-dict" class="hidden">
+          <h3>cases 列</h3><div class="dict" id="dict"></div>
+        </div>
+        <div id="tab-pack" class="hidden">
+          <div class="kv" id="packinfo"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"pack":{"name":"research-ml","version":"0.1.0","schema_version":"1.0.0","tables":["submissions"],"agents":[],"ops_lock":"ops.lock","rule_files":["00_init.json","01_missing.json","02_red.json","03_method.json","04_candidate.json","05_evidence.json","06_verdict.json","07_acceptance.json"],"schema_sql":"-- research-ml / schema.sql\n-- 一张宽表：每次申报一行。前半是输入（fcr 14 问 + 训练营方法学前置），\n-- 后半是规则跑出来的台账（全部 TEXT，用「；」分隔，便于 append），\n-- 最后是 4 个阶段旗标，用来保证同一行重跑时 rules 不再重复追加。\n--\n-- 说明：底座的数据实际存放在 records.data_json 里，本文件描述的是\n-- 这条记录被摊平成表时的形状（列名必须与规则里的 field 名一致）。\n\nCREATE TABLE IF NOT EXISTS submissions (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n\n    -- ===== fcr 六问的 14 个输入字段 =====\n    goal_type TEXT,          -- regression | classification | ranking | generation | clustering | anomaly\n    metric TEXT,             -- rmse | mae | accuracy | f1 | recall_k | ndcg | other\n    task_use TEXT,           -- 多值：预训练 / multi-step / 多步 / batch / ...\n    sample_unit TEXT,        -- molecule | structure | sample | experiment | time_window | image_field | subject | batch\n    n_eff NUMBER,            -- 有效样本量（独立单位计数，不是文件行数）\n    leakage TEXT,            -- 多值：same_system | same_batch | same_field | same_time | preprocess_full | none\n    modality TEXT,           -- 多值：table | image | sequence | graph | pointcloud | spatiotemporal\n    structure TEXT,          -- 多值：neighborhood | order | topology | coordinates | boundary | composition\n    label_ratio TEXT,        -- all | most | half | few | none\n    quality TEXT,            -- 多值：missing | duplicate | outlier | measurement_error | imbalance | noisy_label\n    prior TEXT,              -- 多值：symmetry | conservation | monotonic | locality | periodicity | mechanism | infeasible | none_known\n    delivery TEXT,           -- 多值：explanation | uncertainty | extrapolation | cost | latency | alarm\n    baseline TEXT,           -- linear_tree | cnn | rnn | gnn | transformer | pinn | none\n    data_source TEXT,        -- experiment | literature | simulation | public\n\n    -- ===== 训练营方法学前置（fcr 14 问之外，见 README「新加的 8 个字段」）=====\n    split_rule TEXT,             -- 现有切分协议的自由文本（如 by donor / by batch / random）\n    evidence_count NUMBER,       -- 证据台账条数（claims 指向的 evidence 行数）\n    claims_total NUMBER,         -- claim 总数\n    claims_with_evidence NUMBER, -- 其中有 evidence_id 的条数\n    claims_positive NUMBER,      -- 其中结论为正面的条数\n    agent_used BOOL,             -- 是否用 Agent 产出结论\n    has_abstain BOOL,            -- Agent 流程是否保留弃权/人工复核点\n    run_controls TEXT,           -- 长程任务的过程控制：goal / heartbeat / version_control\n\n    -- ===== 规则输出（全部 TEXT，拼接式台账）=====\n    missing_inputs TEXT,      -- 缺了哪几问\n    red_flags TEXT,           -- 红旗台账\n    required_checks TEXT,     -- 必检项台账\n    candidate_families TEXT,  -- 候选模型族（只给族名，不打分不排序）\n    verdict TEXT,             -- 信息不足 | 先处理红旗 | 可进基线（三选一，互斥）\n    next_action TEXT,         -- 下一步动作\n    next_action_note TEXT,    -- 下一步备注\n\n    -- ===== 幂等旗标（BOOL）：每组规则只在旗标为空时跑一次 =====\n    phase_missing BOOL,    -- 00_init + 01_missing 已跑完\n    phase_red BOOL,        -- 02_red + 03_method 已跑完\n    phase_candidate BOOL,  -- 04_candidate 已跑完\n    phase_evidence BOOL    -- 05_evidence + 06_verdict + 07_acceptance 已跑完\n);\n","assets":[{"path":"ops.lock","text":"[]\n"}]},"columns":[{"name":"id","table":"submissions","type":"number"},{"name":"goal_type","table":"submissions","type":"text"},{"name":"metric","table":"submissions","type":"text"},{"name":"task_use","table":"submissions","type":"text"},{"name":"sample_unit","table":"submissions","type":"text"},{"name":"n_eff","table":"submissions","type":"number"},{"name":"leakage","table":"submissions","type":"text"},{"name":"modality","table":"submissions","type":"text"},{"name":"structure","table":"submissions","type":"text"},{"name":"label_ratio","table":"submissions","type":"text"},{"name":"quality","table":"submissions","type":"text"},{"name":"prior","table":"submissions","type":"text"},{"name":"delivery","table":"submissions","type":"text"},{"name":"baseline","table":"submissions","type":"text"},{"name":"data_source","table":"submissions","type":"text"},{"name":"split_rule","table":"submissions","type":"text"},{"name":"evidence_count","table":"submissions","type":"number"},{"name":"claims_total","table":"submissions","type":"number"},{"name":"claims_with_evidence","table":"submissions","type":"number"},{"name":"claims_positive","table":"submissions","type":"number"},{"name":"agent_used","table":"submissions","type":"bool"},{"name":"has_abstain","table":"submissions","type":"bool"},{"name":"run_controls","table":"submissions","type":"text"},{"name":"missing_inputs","table":"submissions","type":"text"},{"name":"red_flags","table":"submissions","type":"text"},{"name":"required_checks","table":"submissions","type":"text"},{"name":"candidate_families","table":"submissions","type":"text"},{"name":"verdict","table":"submissions","type":"text"},{"name":"next_action","table":"submissions","type":"text"},{"name":"next_action_note","table":"submissions","type":"text"},{"name":"phase_missing","table":"submissions","type":"bool"},{"name":"phase_red","table":"submissions","type":"bool"},{"name":"phase_candidate","table":"submissions","type":"bool"},{"name":"phase_evidence","table":"submissions","type":"bool"}],"rules":[{"id":"init_missing_inputs","priority":0,"group":"init","description":"初始化 missing_inputs（缺失项台账）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"missing_inputs"},{"field":"missing_inputs","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"const":""}}]},{"id":"init_red_flags","priority":0,"group":"init","description":"初始化 red_flags（红旗台账）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"red_flags"},{"field":"red_flags","eq":null}]}]},"do":[{"set":"red_flags","value":{"const":""}}]},{"id":"init_required_checks","priority":0,"group":"init","description":"初始化 required_checks（必检项台账）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"required_checks"},{"field":"required_checks","eq":null}]}]},"do":[{"set":"required_checks","value":{"const":""}}]},{"id":"init_candidate_families","priority":0,"group":"init","description":"初始化 candidate_families（候选模型族台账）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"candidate_families"},{"field":"candidate_families","eq":null}]}]},"do":[{"set":"candidate_families","value":{"const":""}}]},{"id":"init_next_action","priority":0,"group":"init","description":"初始化 next_action（下一步动作）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"next_action"},{"field":"next_action","eq":null}]}]},"do":[{"set":"next_action","value":{"const":""}}]},{"id":"init_next_action_note","priority":0,"group":"init","description":"初始化 next_action_note（下一步备注）为空串：后续规则统一用文本拼接追加，null 参与拼接会传播成 null 导致写入被跳过。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"next_action_note"},{"field":"next_action_note","eq":null}]}]},"do":[{"set":"next_action_note","value":{"const":""}}]},{"id":"miss_goal_type","priority":1,"group":"missing","description":"缺第1问：没有目标类型就无法判断该怎么用答案。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"goal_type"},{"field":"goal_type","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第1问：科学目标与任务类型；"}]}}]},{"id":"miss_metric","priority":2,"group":"missing","description":"缺第1问：没有指标就没有可比性。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"metric"},{"field":"metric","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第1问：评价指标；"}]}}]},{"id":"miss_sample_unit","priority":3,"group":"missing","description":"缺第2问：样本单位决定切分方式与有效 N。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"sample_unit"},{"field":"sample_unit","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第2问：一个样本与独立单位；"}]}}]},{"id":"miss_n_eff","priority":4,"group":"missing","description":"缺第2问：有效 N 不是文件行数。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"n_eff"},{"field":"n_eff","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第2问：有效样本量 N；"}]}}]},{"id":"miss_modality","priority":5,"group":"missing","description":"缺第3问：模态决定表示与候选族。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"modality"},{"field":"modality","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第3问：数据模态；"}]}}]},{"id":"miss_label_ratio","priority":6,"group":"missing","description":"缺第4问：标签比例决定监督是否可行。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"label_ratio"},{"field":"label_ratio","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第4问：标签比例；"}]}}]},{"id":"miss_prior","priority":7,"group":"missing","description":"缺第5问：先验决定模型结构。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"prior"},{"field":"prior","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第5问：科学先验（没有就选 none_known）；"}]}}]},{"id":"miss_delivery","priority":8,"group":"missing","description":"缺第6问：交付要求决定指标与不确定度。 记入 missing_inputs，不填默认值（红旗规则要区分“没给”与“给了但不合格”）。","when":{"and":[{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},{"or":[{"missing":"delivery"},{"field":"delivery","eq":null}]}]},"do":[{"set":"missing_inputs","value":{"arith":"+","args":[{"field":"missing_inputs"},{"const":"第6问：交付要求；"}]}}]},{"id":"phase_missing_close","priority":9,"group":"missing","description":"关闭 missing 阶段：把 phase_missing 置 true。此后本组规则不再触发，同一记录重跑时 steps 为 0。","when":{"or":[{"missing":"phase_missing"},{"field":"phase_missing","eq":null}]},"do":[{"set":"phase_missing","value":{"const":true}}]},{"id":"red20_ranking_metric","priority":20,"group":"red","description":"排序任务用了回归指标：RMSE/MAE 不反映前 k 名是否抓对。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"goal_type","eq":"ranking"},{"field":"metric","in":["rmse","mae"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"排序任务用了 RMSE/MAE：它们不反映前 k 名是否抓对；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"改用 Recall@k 或 NDCG，并先定义 k；"}]}}]},{"id":"red21_small_n_big_model","priority":21,"group":"red","description":"小样本直接上大模型：容量与数据不匹配（N<100 阈值是未校准的启发式）。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"n_eff","lt":100},{"field":"baseline","in":["cnn","rnn","gnn","transformer"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"样本量 N<100 却直接上 CNN/RNN/GNN/Transformer：容量与数据不匹配；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"先跑线性/树 baseline；或换先验更强、参数更少的模型；"}]}}]},{"id":"red22_same_system","priority":22,"group":"red","description":"同体系/成分族样本跨训练与测试：组泄漏，指标可能是同源泄漏造成的。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"leakage"},"sub":{"const":"same_system"}}}}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"同一体系/成分族的样本跨训练与测试：指标可能是同源泄漏；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"按体系整组切分，再统计有效 N；"}]}}]},{"id":"red23_same_batch","priority":23,"group":"red","description":"同实验批次样本跨集：批次效应会被误当成模型能力。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"leakage"},"sub":{"const":"same_batch"}}}}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"同一实验批次的样本跨集：批次效应会被当成模型能力；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"按批次整组切分，并做跨批次验证；"}]}}]},{"id":"red24_same_field","priority":24,"group":"red","description":"同视场/同对象的切片跨集：模型可能只是认出了对象。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"leakage"},"sub":{"const":"same_field"}}}}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"同一视场/同一对象的多个切片跨集：模型可能只认出了对象；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"按对象/视场整组切分；"}]}}]},{"id":"red25_preprocess_full","priority":25,"group":"red","description":"预处理用全量数据：验证集信息泄漏进训练。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"leakage"},"sub":{"const":"preprocess_full"}}}}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"缩放/填充/特征选择用了全量数据：验证集信息泄漏进训练；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"预处理规则只在训练集拟合，再应用到验证/测试；"}]}}]},{"id":"red26_few_labels","priority":26,"group":"red","description":"监督任务但标签比例是 few/none：当前数据不足以支撑监督学习。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"goal_type","in":["regression","classification","ranking"]},{"field":"label_ratio","in":["few","none"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"监督任务但标签比例是 few/none：当前数据不足以支撑监督学习；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"先解决标签：主动学习/弱监督/迁移学习，或改任务；"}]}}]},{"id":"red27_imbalance","priority":27,"group":"red","description":"不平衡分类只看准确率会失真：改用 PR 曲线/AUC 与代价敏感指标。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"goal_type","eq":"classification"},{"calc":{"op":"str.contains","inputs":{"s":{"field":"quality"},"sub":{"const":"imbalance"}}}}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"用 PR 曲线/AUC 与代价敏感指标，不看准确率；"}]}}]},{"id":"red28_symmetry_ignored","priority":28,"group":"red","description":"已知对称先验却用普通网络：先验没有进入模型结构。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"symmetry"}}}},{"field":"baseline","in":["transformer","cnn","rnn"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"明知有旋转/平移对称，却用普通 CNN/RNN/Transformer：先验没有进入模型；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"改用等变网络，或把对称写进数据表示/增强/约束；"}]}}]},{"id":"red29_conservation_ignored","priority":29,"group":"red","description":"守恒/机理先验未注入：应写成约束损失或机理代理。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"conservation"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"mechanism"}}}}]},{"not":{"field":"baseline","eq":"pinn"}}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"把守恒/机理写成约束损失（PINN）或机理+MLP 代理；"}]}}]},{"id":"red30_explain_blackbox","priority":30,"group":"red","description":"交付要求可解释但候选是黑箱：结论无法逐条解释。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"explanation"}}}},{"field":"baseline","in":["cnn","rnn","gnn","transformer"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"交付要求可解释，但候选是黑箱：结论无法逐条解释；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"加解释/校准，或改用可解释基线（线性/树/机理）；"}]}}]},{"id":"red31_data_quality","priority":31,"group":"red","description":"已知数据质量问题：用数据卡记录处理规则及其对结论的影响。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"quality"},"sub":{"const":"missing"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"quality"},"sub":{"const":"duplicate"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"quality"},"sub":{"const":"outlier"}}}}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"数据卡记录缺失/异常/去重规则，并说明处理对结论的影响；"}]}}]},{"id":"red32_uncertainty","priority":32,"group":"red","description":"交付要求不确定度：必须报告并检查校准。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"uncertainty"}}}}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"报告不确定度（置信区间/分位数/集成方差），并检查校准；"}]}}]},{"id":"red33_extrapolation","priority":33,"group":"red","description":"交付要求外推：需要独立外推集与适用域声明。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"extrapolation"}}}}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"单独划外推集，写明适用域与超出后的处理；"}]}}]},{"id":"red34_alarm","priority":34,"group":"red","description":"交付要求失败报警：阈值必须按场景定义。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"alarm"}}}}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"定义失败信号与报警阈值（输入越界/不确定度过大/分布漂移）；"}]}}]},{"id":"red35_no_baseline","priority":35,"group":"red","description":"没有最小 baseline：先建地板再谈升级。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"or":[{"missing":"baseline"},{"field":"baseline","eq":null}]},{"field":"baseline","eq":"none"}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"先建立最小 baseline（表格先线性/树），再谈升级；"}]}}]},{"id":"red36_pointcloud_symmetry","priority":36,"group":"red","description":"点云 + 对称先验：必须处理旋转、平移、排列不变性。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"symmetry"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"pointcloud"}}}}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"3D/点云要处理旋转、平移、排列不变性，优先等变网络；"}]}}]},{"id":"red37_literature_error","priority":37,"group":"red","description":"跨文献数据含测量误差：按来源分层验证并报告异质性。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"data_source","eq":"literature"},{"calc":{"op":"str.contains","inputs":{"s":{"field":"quality"},"sub":{"const":"measurement_error"}}}}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"跨文献数据要报告测量误差与来源异质性，按来源分层验证；"}]}}]},{"id":"method01_no_baseline","priority":40,"group":"method","description":"训练营方法论 1：还没建地板就进入模型选型。不知道最简基线在哪，就无法判断复杂模型是否真的带来增益。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"or":[{"missing":"baseline"},{"field":"baseline","eq":null}]},{"field":"baseline","eq":"none"}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"无基线就调模型：没有地板就无法判断模型到底有没有用；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"先建地板：跑一个最简基线（均值/多数类/线性）；"}]}}]},{"id":"method02_pretrain_claim","priority":41,"group":"method","description":"训练营方法论 2：声称“预训练一定提升”却不给对照。预训练收益依赖数据与预算，必须同条件对照。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"task_use"},"sub":{"const":"预训练"}}}},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"声称“预训练一定提升”却不给对照：预训练收益有前提；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"同数据同预算下做对照，报告宏 F1 而不只准确率；"}]}}]},{"id":"method03_process_result_mismatch","priority":42,"group":"method","description":"训练营方法论 3：过程建模与结果建模混用。过程型先验（顺序/拓扑/机理）配纯结果型模型，或静态映射配过程型模型，都会白费先验。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"and":[{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"order"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"topology"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"mechanism"}}}}]},{"field":"baseline","in":["linear_tree","transformer"]}]},{"and":[{"not":{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"order"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"topology"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"mechanism"}}}}]}},{"field":"baseline","eq":"pinn"}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"过程建模与结果建模混用：structure 的过程先验与所选模型不匹配；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"说明选了哪一类、为什么另一类不适用；"}]}}]},{"id":"method04_claim_without_evidence","priority":43,"group":"method","description":"训练营方法论 4：claim 没有 evidence 指向。claims 为空或 evidence_id 缺失时，结论无法复核。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"cmp":">","left":{"field":"claims_total"},"right":{"const":0}},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0},{"cmp":"<","left":{"field":"claims_with_evidence"},"right":{"field":"claims_total"}}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"claim 没有 evidence 指向：claims 为空或 evidence_id 缺；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"每条 claim 必须指到 evidence_id + locator；"}]}}]},{"id":"method05_single_metric","priority":44,"group":"method","description":"训练营方法论 5：只报单一指标。分类只看 accuracy、回归只看 R²，会掩盖宏平均与排序一致性问题。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"and":[{"field":"goal_type","eq":"classification"},{"field":"metric","eq":"accuracy"}]},{"and":[{"field":"goal_type","eq":"regression"},{"field":"metric","eq":"r2"}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"只报单一指标：没有宏平均与排序一致性检查；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"补宏 F1 与排序一致性，避免准确率与宏 F1 排序相反；"}]}}]},{"id":"method06_long_run_controls","priority":45,"group":"method","description":"训练营方法论 6：长程任务没有 Goal/Heartbeat/版本控制。多步任务最先坏的通常不是模型智力，而是过程失控。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"task_use"},"sub":{"const":"multi-step"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"task_use"},"sub":{"const":"多步"}}}}]},{"or":[{"or":[{"missing":"run_controls"},{"field":"run_controls","eq":null}]},{"field":"run_controls","eq":""}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"长程任务没有 Goal/Heartbeat/版本控制：最先坏的不是模型智力；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"给长程任务加 Goal/Heartbeat/版本控制；"}]}}]},{"id":"method07_agent_no_abstain","priority":45,"group":"method","description":"训练营方法论 7：Agent 产出没有弃权与人工复核点。没有 abstain，错误会被直接当成结论。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"field":"agent_used","eq":true},{"not":{"field":"has_abstain","eq":true}}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"Agent 产出无 abstain/人工复核点：错了没人接住；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"保留弃权与人工复核点：AI 干活、人判断；"}]}}]},{"id":"method08_provenance","priority":46,"group":"method","description":"训练营方法论 8：数据来源不可追溯。来源、采集时间、许可缺一项，结论就不可复核。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"or":[{"missing":"data_source"},{"field":"data_source","eq":null}]},{"field":"data_source","eq":""},{"field":"data_source","eq":"网上找的"},{"field":"data_source","eq":"unknown"}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"数据来源不可追溯：结论无法复核；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"写清来源、采集时间、许可，能指到文件或 DOI；"}]}}]},{"id":"method09_metric_task_mismatch","priority":46,"group":"method","description":"训练营方法论 9：指标与任务类型不匹配（比 R20 更宽：分类用回归指标、回归用分类指标、生成用点估计指标）。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"and":[{"field":"goal_type","in":["classification","clustering","anomaly"]},{"field":"metric","in":["rmse","mae","r2","ndcg"]}]},{"and":[{"field":"goal_type","in":["regression"]},{"field":"metric","in":["accuracy","f1","recall_k","ndcg"]}]},{"and":[{"field":"goal_type","in":["ranking"]},{"field":"metric","in":["accuracy","f1","r2"]}]},{"and":[{"field":"goal_type","in":["generation"]},{"field":"metric","in":["rmse","mae","accuracy","f1"]}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"指标与任务类型不匹配：度量衡错了，后面的比较都无效；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"换任务对应的度量，并先定义 k/阈值；"}]}}]},{"id":"method10_split_by_source","priority":47,"group":"method","description":"训练营方法论 10：划分不看样本来源。sample_unit 是 subject/batch 却没说 split_rule，按样本来源整组切分是硬要求。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"or":[{"missing":"split_rule"},{"field":"split_rule","eq":null}]},{"field":"sample_unit","in":["subject","batch"]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"划分不看样本来源：同体系样本跨集会泄漏；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"按样本来源整组切分，禁止同体系泄漏；"}]}}]},{"id":"method11_no_negative_results","priority":47,"group":"method","description":"训练营方法论 11：没有失败案例/负结果记录。质量看起来很好、claims 全是正面，往往说明只记了成功。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"and":[{"cmp":">","left":{"field":"claims_total"},"right":{"const":0}},{"cmp":"==","left":{"field":"claims_positive"},"right":{"field":"claims_total"}},{"or":[{"or":[{"missing":"quality"},{"field":"quality","eq":null}]},{"field":"quality","eq":""}]}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"没有失败案例/负结果记录：只有正面的 claims 不可复现；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"记录失败与负结果，否则不可复现；"}]}}]},{"id":"method12_conclusion_scope","priority":48,"group":"method","description":"训练营方法论 12：结论超出证据范围。证据数为 0 时只能给假设，不能给“可进基线”一类结论。","when":{"and":[{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0}]}]},"do":[{"set":"red_flags","value":{"arith":"+","args":[{"field":"red_flags"},{"const":"结论超出证据范围：证据数为 0 却准备给出结论；"}]}},{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"把结论收回到证据能支撑的范围；"}]}}]},{"id":"phase_red_close","priority":49,"group":"red","description":"关闭 red 阶段：red 与 method 两组都跑完后把 phase_red 置 true，保证重跑时两组都不再追加。","when":{"or":[{"missing":"phase_red"},{"field":"phase_red","eq":null}]},"do":[{"set":"phase_red","value":{"const":true}}]},{"id":"cand60_gnn","priority":60,"group":"candidate","description":"图结构 + 拓扑 → GNN（启发式，非排行榜）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"graph"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"topology"}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"GNN（图神经网络）；"}]}}]},{"id":"cand61_cnn","priority":61,"group":"candidate","description":"图像 + 邻域 → CNN/预训练视觉模型（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"image"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"neighborhood"}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"CNN / 预训练视觉模型；"}]}}]},{"id":"cand62_sequence","priority":62,"group":"candidate","description":"序列 + 顺序 → RNN/TCN/Transformer（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"sequence"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"order"}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"RNN / TCN / Transformer；"}]}}]},{"id":"cand63_equivariant","priority":63,"group":"candidate","description":"点云 + 对称 → 等变网络（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"pointcloud"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"symmetry"}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"等变网络 / 点云网络；"}]}}]},{"id":"cand64_spatiotemporal","priority":64,"group":"candidate","description":"时空场 → CNN+RNN/神经算子（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"spatiotemporal"}}}}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"CNN+RNN / 神经算子；"}]}}]},{"id":"cand65_small_table","priority":65,"group":"candidate","description":"小表格（n_eff<1000）→ 线性/树（阈值未校准）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"table"}}}},{"field":"n_eff","lt":1000}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"线性回归 / 树模型（GBDT）；"}]}}]},{"id":"cand66_big_table","priority":66,"group":"candidate","description":"大表格（n_eff>=1000）→ 树/MLP（阈值未校准）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"table"}}}},{"field":"n_eff","ge":1000}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"树模型（GBDT）/ MLP；"}]}}]},{"id":"cand67_pinn","priority":67,"group":"candidate","description":"机理/守恒先验 → PINN/机理代理（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"or":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"mechanism"}}}},{"calc":{"op":"str.contains","inputs":{"s":{"field":"prior"},"sub":{"const":"conservation"}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"PINN / 机理+MLP 代理；"}]}}]},{"id":"cand68_pointcloud","priority":68,"group":"candidate","description":"点云 → 点云网络（PointNet 类，启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"pointcloud"}}}}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"点云网络（PointNet 类）；"}]}}]},{"id":"cand69_graph_stats","priority":69,"group":"candidate","description":"图但未保留拓扑 → 图统计特征 + 树（启发式）。","when":{"and":[{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},{"and":[{"calc":{"op":"str.contains","inputs":{"s":{"field":"modality"},"sub":{"const":"graph"}}}},{"not":{"calc":{"op":"str.contains","inputs":{"s":{"field":"structure"},"sub":{"const":"topology"}}}}}]}]},"do":[{"set":"candidate_families","value":{"arith":"+","args":[{"field":"candidate_families"},{"const":"图统计特征 + 树模型；"}]}}]},{"id":"phase_candidate_close","priority":70,"group":"candidate","description":"关闭 candidate 阶段：phase_candidate 置 true；候选只 append 族名，不打分不排序。","when":{"or":[{"missing":"phase_candidate"},{"field":"phase_candidate","eq":null}]},"do":[{"set":"phase_candidate","value":{"const":true}}]},{"id":"ev71_evidence_absent","priority":71,"group":"evidence","description":"证据台账为空：没有可定位证据时，任何结论都只能算假设。只写 required_checks，不升级为红旗（红旗由方法学 12 负责）。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"先建证据清单：至少 1 条 source + locator（DOI/URL/页码/实验记录）；"}]}}]},{"id":"ev72_claim_unlinked","priority":72,"group":"evidence","description":"有 claim 未指向证据：逐条核对 claim → evidence_id → locator，缺链的 claim 降级为假设。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"cmp":">","left":{"field":"claims_total"},"right":{"field":"claims_with_evidence"}}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"逐条核对 claim → evidence_id → locator，缺链的 claim 降级为假设；"}]}}]},{"id":"ev73_calibration","priority":73,"group":"evidence","description":"交付要求不确定度但没有校准证据：不确定度不能只有点估计。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"uncertainty"}}}},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"不确定度需配校准证据（可靠性图/区间覆盖率），不能只给点估计；"}]}}]},{"id":"ev74_extrapolation_domain","priority":74,"group":"evidence","description":"交付要求外推但没有外推集证据：必须声明适用域。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"calc":{"op":"str.contains","inputs":{"s":{"field":"delivery"},"sub":{"const":"extrapolation"}}}},{"or":[{"or":[{"missing":"evidence_count"},{"field":"evidence_count","eq":null}]},{"field":"evidence_count","eq":0}]}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"外推结论需要独立外推集证据与适用域声明；"}]}}]},{"id":"verdict_insufficient","priority":90,"group":"verdict","description":"裁决一（互斥）：missing_inputs 非空 → 信息不足。前置 missing verdict 保证三条裁决只有一条生效。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"missing":"verdict"},{"cmp":"!=","left":{"field":"missing_inputs"},"right":{"const":""}}]},"do":[{"set":"verdict","value":{"const":"信息不足"}},{"set":"next_action","value":{"const":"补齐缺失项后重跑；不要先跑模型"}}]},{"id":"verdict_red_first","priority":91,"group":"verdict","description":"裁决二（互斥）：六问齐但有红旗 → 先处理红旗，红旗未清零前不升级模型。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"missing":"verdict"},{"cmp":"!=","left":{"field":"red_flags"},"right":{"const":""}}]},"do":[{"set":"verdict","value":{"const":"先处理红旗"}},{"set":"next_action","value":{"const":"按必检项逐条处理后重跑；红旗未清零前不升级模型"}}]},{"id":"verdict_baseline","priority":92,"group":"verdict","description":"裁决三（互斥）：无缺项、无红旗 → 可进基线。只以 missing verdict 为条件，靠前两条排除其余情况。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"missing":"verdict"}]},"do":[{"set":"verdict","value":{"const":"可进基线"}},{"set":"next_action","value":{"const":"跑最小 baseline，记录分层误差、不确定性与适用域"}},{"set":"next_action_note","value":{"const":"先建立地板，再谈升级；升级需三条判据同时满足"}}]},{"id":"accept_baseline_checklist","priority":95,"group":"acceptance","description":"验收契约（可进基线）：必须交出划分协议、有效 N 复算脚本、证据链三样东西。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"field":"verdict","eq":"可进基线"}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"验收三件套：①划分协议（按样本来源整组或按时间切分，写明）②有效 N 复算脚本 ③证据链（claim→evidence_id→locator）；"}]}}]},{"id":"accept_red_checklist","priority":96,"group":"acceptance","description":"验收契约（先处理红旗）：红旗逐条清零并回填证据，否则不进基线。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"field":"verdict","eq":"先处理红旗"}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"红旗清零清单：每条红旗对应一条 required_check，处理后回填证据再重跑；"}]}}]},{"id":"accept_insufficient_checklist","priority":97,"group":"acceptance","description":"验收契约（信息不足）：先补六问，不要先跑模型。","when":{"and":[{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},{"field":"verdict","eq":"信息不足"}]},"do":[{"set":"required_checks","value":{"arith":"+","args":[{"field":"required_checks"},{"const":"补齐 missing_inputs 全部字段后重跑；补齐前不得给出模型结论；"}]}}]},{"id":"phase_evidence_close","priority":99,"group":"acceptance","description":"关闭 evidence 阶段：证据 → 裁决 → 验收整条链跑完后把 phase_evidence 置 true，保证重跑 steps 为 0。","when":{"or":[{"missing":"phase_evidence"},{"field":"phase_evidence","eq":null}]},"do":[{"set":"phase_evidence","value":{"const":true}}]}]};
+
+const CANON = [
+  {key:'missing',   name:'缺失六问',  lo:0,  hi:19,  color:'#6aa9ff'},
+  {key:'red_flag',  name:'红旗',      lo:20, hi:61,  color:'#f0616d'},
+  {key:'candidate', name:'候选族',    lo:62, hi:73,  color:'#3ecf8e'},
+  {key:'evidence',  name:'证据',      lo:70, hi:89,  color:'#e8b339'},
+  {key:'verdict',   name:'裁决',      lo:90, hi:94,  color:'#b98bff'},
+  {key:'acceptance',name:'验收',      lo:95, hi:99,  color:'#7fd1e8'},
+];
+const ALIAS = {
+  init:{name:'初始化',lo:0,hi:19,color:'#8b98a6'},
+  miss:{name:'缺失六问',lo:0,hi:19,color:'#6aa9ff'},
+  red:{name:'红旗',lo:20,hi:39,color:'#f0616d'},
+  cand:{name:'候选族',lo:62,hi:73,color:'#3ecf8e'},
+  ev:{name:'证据',lo:70,hi:89,color:'#e8b339'},
+  verdict:{name:'裁决',lo:90,hi:94,color:'#b98bff'},
+  accept:{name:'验收',lo:95,hi:99,color:'#7fd1e8'},
+  acceptance:{name:'验收',lo:95,hi:99,color:'#7fd1e8'},
+  missing:{name:'缺失六问',lo:0,hi:19,color:'#6aa9ff'},
+  red_flag:{name:'红旗',lo:20,hi:61,color:'#f0616d'},
+  candidate:{name:'候选族',lo:62,hi:73,color:'#3ecf8e'},
+  evidence:{name:'证据',lo:70,hi:89,color:'#e8b339'},
+  rule:{name:'规则',lo:0,hi:99,color:'#8b98a6'},
+  method:{name:'方法论',lo:40,hi:69,color:'#7fd1e8'},
+};
+const GROUPS = CANON;
+const ACTION_KEYS = ['set','call','infer','if','foreach'];
+const gmeta = (k) => ALIAS[k] || GROUPS.find(g=>g.key===k) || {name:k||'未分组', color:'#8b98a6', lo:0, hi:99};
+
+const state = {
+  pack: DATA.pack,
+  columns: DATA.columns,
+  rules: DATA.rules.map(r => ({...r})),
+  selected: null,
+  filter: 'all',
+  q: '',
+};
+
+/* ---------------- 工具 ---------------- */
+function el(tag, props={}, ...kids){
+  const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){
+    if(k === 'class') n.className = v;
+    else if(k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if(v !== undefined && v !== null) n.setAttribute(k, v);
+  }
+  for(const c of kids) n.append(c && c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+function toast(msg){
+  const box = document.getElementById('toast');
+  const d = el('div', {}, msg);
+  box.append(d); setTimeout(()=>d.remove(), 2600);
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function groupOf(r){ return r.group || ''; }
+
+/* ---------------- 校验 ---------------- */
+const FIELD_RE = /"([a-zA-Z_][a-zA-Z0-9_]*)"/g;
+
+function collectFields(node, out){
+  if(!node || typeof node !== 'object') return out;
+  if(Array.isArray(node)){ node.forEach(n=>collectFields(n,out)); return out; }
+  for(const [k,v] of Object.entries(node)){
+    if(['field','exists','missing','foreach'].includes(k) && typeof v === 'string') out.add(v);
+    collectFields(v, out);
+  }
+  return out;
+}
+function actionsOf(rule){
+  const out = [];
+  const walk = (list) => (list||[]).forEach(a => {
+    if(!a || typeof a !== 'object') return;
+    const key = Object.keys(a)[0];
+    out.push(key);
+    if(key === 'if') walk(a.then);
+    if(key === 'foreach') walk(a.do);
+  });
+  walk(rule.do);
+  return out;
+}
+
+function validate(rule, all){
+  const errs = [], warns = [];
+  const id = String(rule.id||'');
+  if(!/^[a-z][a-z0-9_]{2,63}$/.test(id)) errs.push(['id', `id 不合规：${id||'(空)'}，应匹配 ^[a-z][a-z0-9_]{2,63}$`]);
+  const dup = all.filter(r=>r.id===rule.id).length > 1;
+  if(dup) errs.push(['id', `id 重复：${rule.id}`]);
+  const g = gmeta(groupOf(rule));
+  if(!ALIAS[groupOf(rule)] && !GROUPS.some(x=>x.key===groupOf(rule))) warns.push(['group', '分组 ' + (groupOf(rule)||'(空)') + ' 不在标准表内，按 0–99 处理']);
+  const p = Number(rule.priority);
+  if(!Number.isInteger(p) || p<0 || p>99) errs.push(['priority', `priority 须为 0–99 整数，当前 ${rule.priority}`]);
+  else if((p < g.lo || p > g.hi) && !/^phase_/.test(String(rule.id||''))) warns.push(['priority', `priority=${p} 不在「${g.name}」习惯区间 ${g.lo}–${g.hi}，同组规则会按数值排序`]);
+
+  const acts = actionsOf(rule);
+  for(const a of acts) if(!ACTION_KEYS.includes(a)) errs.push(['do', `未知动作 ${a}；只允许 ${ACTION_KEYS.join(' / ')}`]);
+  const sets = new Set((rule.do||[]).filter(a=>a && a.set).map(a=>a.set));
+  const isScan = groupOf(rule) === 'red_flag' && /扫描/.test(String(rule.description||''));
+  if(groupOf(rule) === 'red_flag' && !isScan){
+    if(!sets.has('red_flags')) errs.push(['do', '红旗规则必须写 red_flags']);
+    if(!sets.has('required_checks')) errs.push(['do', '红旗规则必须同时写 required_checks（双写）']);
+  }
+  if(isScan && !sets.has('red_flags')){
+    warns.push(['do', '扫描规则只算不判，须由同组红旗规则消费其结果']);
+  }
+  if(groupOf(rule) === 'verdict'){
+    const s = JSON.stringify(rule.when||{});
+    if(!s.includes('"missing":"verdict"') && !s.includes('"missing": "verdict"'))
+      warns.push(['when', '裁决规则通常以 {"missing":"verdict"} 为前提，三条裁决才互斥']);
+  }
+  if(!rule.when || typeof rule.when !== 'object' || !Object.keys(rule.when).length)
+    errs.push(['when', 'when 不能为空']);
+
+  const fields = collectFields(rule.when, new Set());
+  collectFields(rule.do, fields);
+  const known = new Set(state.columns.map(c=>c.name));
+  for(const f of fields){
+    if(f.includes('.') || ['row','case','item','evidence','claims'].includes(f)) continue;
+    if(!known.has(f)) warns.push(['field', `字段 ${f} 不在 cases 表列里（若是子表行变量可忽略）`]);
+  }
+  return {errs, warns};
+}
+
+function validateAll(){
+  const out = [];
+  state.rules.forEach(r=>{
+    const {errs, warns} = validate(r, state.rules);
+    out.push({id:r.id, errs, warns});
+  });
+  return out;
+}
+
+/* ---------------- 渲染 ---------------- */
+function renderGroups(){
+  const box = document.getElementById('groups');
+  box.innerHTML = '';
+  const total = state.rules.length;
+  const mk = (key, label, n) => el('div', {
+    class: 'chip' + (state.filter===key ? ' on' : ''),
+    onclick(){ state.filter = key; renderGroups(); renderList(); }
+  }, `${label} ${n}`);
+  box.append(mk('all','全部',total));
+  const seen = new Set();
+  state.rules.forEach(r=>{
+    const k = groupOf(r);
+    if(seen.has(k)) return; seen.add(k);
+    const n = state.rules.filter(x=>groupOf(x)===k).length;
+    box.append(mk(k, gmeta(k).name, n));
+  });
+}
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return state.rules.filter(r=>{
+    if(state.filter !== 'all' && groupOf(r) !== state.filter) return false;
+    if(!q) return true;
+    const hay = (r.id+' '+(r.description||'')+' '+JSON.stringify(r.when||{})).toLowerCase();
+    return hay.includes(q);
+  }).sort((a,b)=> (a.priority-b.priority) || String(a.id).localeCompare(String(b.id)));
+}
+
+function renderList(){
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  const rows = filtered();
+  if(!rows.length){ box.append(el('div',{class:'empty'},'没有匹配的规则')); return; }
+  for(const r of rows){
+    const g = gmeta(groupOf(r));
+    const bad = validate(r, state.rules).errs.length > 0;
+    const item = el('div', {class:'item' + (state.selected===r.id?' on':''),
+      onclick(){ select(r.id); }},
+      el('div', {class:'pri'}, String(r.priority)),
+      el('div', {class:'dot', style:`background:${bad?'#f0616d':g.color}`}),
+      el('div', {class:'rid'}, r.id)
+    );
+    box.append(item);
+  }
+}
+
+function whenText(node){
+  if(node === null || node === undefined) return '—';
+  if(typeof node !== 'object') return String(node);
+  const keys = Object.keys(node);
+  if(keys.length === 1){
+    const k = keys[0], v = node[k];
+    if(['exists','missing'].includes(k)) return `${k}(${v})`;
+    if(['and','or'].includes(k)) return `${k.toUpperCase()}(\n  ` + (v||[]).map(whenText).join(`\n  ${k.toUpperCase()} `) + '\n)';
+    if(k === 'not') return `NOT(${whenText(v)})`;
+    if(k === 'field'){ /* handled by caller */ }
+  }
+  const parts = keys.map(k=>`${k} ${JSON.stringify(node[k])}`);
+  return parts.join(' & ');
+}
+
+function renderEditor(){
+  const box = document.getElementById('editor');
+  box.innerHTML = '';
+  const r = state.rules.find(x=>x.id===state.selected);
+  if(!r){ box.append(el('div',{class:'empty'},'左侧选一条规则开始编辑')); return; }
+  const g = gmeta(groupOf(r));
+  const {errs,warns} = validate(r, state.rules);
+  const crumb = document.getElementById('crumb');
+  crumb.textContent = `${g.name} · ${r.id}`;
+
+  const issues = el('div', {class:'issues'});
+  [...errs.map(e=>({t:'err',...e})), ...warns.map(w=>({t:'warn',...w}))].forEach(i=>{
+    issues.append(el('div',{class:'issue '+(i.t==='err'?'err':'warn')},
+      el('span',{class:'tag'}, i.t==='err'?'ERROR':'WARN'), el('span',{}, `[${i[0]}] ${i[1]}`)));
+  });
+  if(!errs.length && !warns.length) issues.append(el('div',{class:'issue'},'这条规则通过全部检查。'));
+
+  const setv = (k, v) => { r[k] = v; renderList(); renderEditor(); };
+
+  const when = el('textarea', {rows:'9', spellcheck:'false'}, JSON.stringify(r.when, null, 2));
+  when.addEventListener('change', ()=>{
+    try { r.when = JSON.parse(when.value); renderList(); renderEditor(); }
+    catch(e){ toast('when 不是合法 JSON：'+e.message); }
+  });
+  const doBox = el('textarea', {rows:'12', spellcheck:'false'}, JSON.stringify(r.do, null, 2));
+  doBox.addEventListener('change', ()=>{
+    try { r.do = JSON.parse(doBox.value); renderList(); renderEditor(); }
+    catch(e){ toast('do 不是合法 JSON：'+e.message); }
+  });
+
+  const idIn = el('input', {value:r.id});
+  idIn.addEventListener('change', ()=>setv('id', idIn.value.trim()));
+  const prIn = el('input', {type:'number', min:'0', max:'99', value:r.priority});
+  prIn.addEventListener('change', ()=>setv('priority', Number(prIn.value)));
+  const gSel = el('select');
+  const curG = groupOf(r);
+  if(curG && !GROUPS.some(x=>x.key===curG)){
+    const gm2 = gmeta(curG);
+    const og = el('option', {value:curG}, gm2.name + '（' + gm2.lo + '–' + gm2.hi + '）');
+    og.selected = true; gSel.append(og);
+  }
+  const cur = groupOf(r);
+  if(cur && !GROUPS.some(x=>x.key===cur)){
+    const gm = gmeta(cur);
+  }
+  GROUPS.forEach(x=>{
+    const o = el('option',{value:x.key}, `${x.name}（${x.lo}–${x.hi}）`);
+    if(x.key===groupOf(r)) o.selected = true;
+    gSel.append(o);
+  });
+  gSel.addEventListener('change', ()=>setv('group', gSel.value));
+  const desc = el('textarea', {rows:'3'}, r.description||'');
+  desc.addEventListener('change', ()=>setv('description', desc.value));
+
+  box.append(
+    el('div',{class:'card'},
+      el('h3',{},'基本信息'),
+      el('div',{class:'row'}, el('label',{},'规则 id'), el('div',{}, idIn, el('div',{class:'hint'},'小写字母开头，只含小写字母/数字/下划线'))),
+      el('div',{class:'row2'},
+        el('div',{class:'row',style:'grid-template-columns:70px 1fr'}, el('label',{},'分组'), gSel),
+        el('div',{class:'row',style:'grid-template-columns:70px 1fr'}, el('label',{},'优先级'), el('div',{}, prIn))
+      ),
+      el('div',{class:'row'}, el('label',{},'说明'), desc)
+    ),
+    el('div',{class:'card'},
+      el('h3',{},'条件 when'),
+      when,
+      el('div',{class:'hint'},'条件节点：exists / missing / field(+eq/ne/gt/ge/lt/le/contains) / and / or / not / arith / call_op'),
+      el('div',{class:'whenview'}, whenText(r.when))
+    ),
+    el('div',{class:'card'},
+      el('h3',{},'动作 do'),
+      doBox,
+      el('div',{class:'hint'},'动作：set / call / infer / if / foreach；red_flag 组必须双写 red_flags 与 required_checks')
+    ),
+    el('div',{class:'card'}, el('h3',{},'这条规则的检查'), issues)
+  );
+}
+
+function renderRight(){
+  const all = validateAll();
+  const errN = all.reduce((s,x)=>s+x.errs.length,0);
+  const warnN = all.reduce((s,x)=>s+x.warns.length,0);
+  const sum = document.getElementById('summary');
+  sum.innerHTML = '';
+  sum.append(
+    el('span',{class:'pill'}, `${state.rules.length} 条规则`),
+    el('span',{class:'pill '+(errN?'bad':'ok')}, errN?`${errN} 个错误`:'无错误'),
+    el('span',{class:'pill '+(warnN?'warnP':'ok')}, warnN?`${warnN} 条提醒`:'无提醒')
+  );
+  const box = document.getElementById('issues');
+  box.innerHTML = '';
+  const rows = all.filter(x=>x.errs.length||x.warns.length);
+  if(!rows.length){ box.append(el('div',{class:'issue'},'整包通过检查。')); }
+  rows.slice(0,80).forEach(x=>{
+    x.errs.forEach(e=>box.append(el('div',{class:'issue err'},
+      el('span',{class:'tag'},'ERR'), el('span',{}, `${x.id} · [${e[0]}] ${e[1]}`))));
+    x.warns.forEach(w=>box.append(el('div',{class:'issue warn'},
+      el('span',{class:'tag'},'WARN'), el('span',{}, `${x.id} · [${w[0]}] ${w[1]}`))));
+  });
+
+  const dict = document.getElementById('dict');
+  dict.textContent = state.columns.map(c=>`${c.name.padEnd(24)} ${c.type}`).join('\n');
+
+  const pi = document.getElementById('packinfo');
+  pi.innerHTML = '';
+  const kv = [['包名', state.pack.name], ['版本', state.pack.version],
+    ['schema', state.pack.schema_version], ['表', (state.pack.tables||[]).join(', ')],
+    ['规则文件', (state.pack.rule_files||[]).join(', ')]];
+  kv.forEach(([k,v])=>{
+    pi.append(el('b',{},k), el('span',{},String(v)));
+  });
+}
+
+function select(id){
+  state.selected = id;
+  renderList(); renderEditor();
+}
+
+/* ---------------- 操作 ---------------- */
+function newRule(){
+  const g = state.filter === 'all' ? 'missing' : state.filter;
+  const gm = gmeta(g);
+  const n = state.rules.filter(r=>groupOf(r)===g).length + 1;
+  const base = {
+    missing: {id:`r${String(gm.lo).padStart(2,'0')}_new_${n}`, priority:gm.lo,
+      when:{missing:'some_field'}, do:[{set:'missing_inputs', value:{arith:'+', args:[{field:'missing_inputs'},{const:'待补：'}]}}]},
+    red_flag: {id:`r2${n}_new_red`, priority:20+n,
+      when:{and:[{exists:'n_eff'},{field:'n_eff', lt:100}]},
+      do:[{set:'red_flags', value:{arith:'+', args:[{field:'red_flags'},{const:'新红旗；'}]}},
+          {set:'required_checks', value:{arith:'+', args:[{field:'required_checks'},{const:'对应的检查动作；'}]}}]},
+    candidate: {id:`r5${n}_new_cand`, priority:50+n,
+      when:{field:'goal_type', eq:'regression'}, do:[{set:'candidate', value:{const:'候选族描述'}}]},
+    evidence: {id:`r7${n}_new_ev`, priority:70+n,
+      when:{exists:'evidence'}, do:[{set:'evidence_count', value:{const:0}}]},
+    verdict: {id:`r9${n}_new_verdict`, priority:90+n,
+      when:{and:[{missing:'verdict'},{field:'missing_inputs', ne:''}]}, do:[{set:'verdict', value:{const:'信息不足'}}]},
+    acceptance: {id:`r9${n}_new_accept`, priority:95+n,
+      when:{missing:'acceptance_done'}, do:[{set:'acceptance_done', value:{const:true}}]},
+  }[g];
+  const rule = {description:'新规则（请改写说明）', group:g, ...clone(base)};
+  state.rules.push(rule);
+  state.selected = rule.id;
+  renderAll(); toast('已新建 ' + rule.id);
+}
+
+function dupRule(){
+  const r = state.rules.find(x=>x.id===state.selected);
+  if(!r) return toast('先选一条规则');
+  const c = clone(r);
+  c.id = r.id + '_copy';
+  c.priority = Math.min(99, Number(r.priority)+1);
+  state.rules.push(c); state.selected = c.id; renderAll(); toast('已复制为 ' + c.id);
+}
+function delRule(){
+  const i = state.rules.findIndex(x=>x.id===state.selected);
+  if(i < 0) return toast('先选一条规则');
+  const id = state.rules[i].id;
+  state.rules.splice(i,1);
+  state.selected = state.rules[0] ? state.rules[0].id : null;
+  renderAll(); toast('已删除 ' + id);
+}
+
+/* ---------------- 导出 / 导入 ---------------- */
+const CRC_TABLE = (()=>{ const t = new Uint32Array(256);
+  for(let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c = (c&1)? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[i]=c>>>0; }
+  return t; })();
+function crc32(bytes){ let c = 0xFFFFFFFF; for(const b of bytes) c = CRC_TABLE[(c^b)&0xFF] ^ (c>>>8); return (c^0xFFFFFFFF)>>>0; }
+
+function zipStore(files){
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const name = enc.encode(f.name);
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+    cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true); cd.setUint16(12, 0, true); cd.setUint16(14, 0, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, name.length, true); cd.setUint16(30, 0, true); cd.setUint16(32, 0, true);
+    cd.setUint16(34, 0, true); cd.setUint16(36, 0, true); cd.setUint32(38, 0, true); cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((s,a)=>s+a.length,0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(4, 0, true); eocd.setUint16(6, 0, true);
+  eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+  eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true); eocd.setUint16(20, 0, true);
+  const all = [...chunks, ...central, new Uint8Array(eocd.buffer)];
+  const total = all.reduce((s,a)=>s+a.length,0);
+  const out = new Uint8Array(total);
+  let p = 0; for(const a of all){ out.set(a,p); p += a.length; }
+  return out;
+}
+
+function packFiles(){
+  const groups = {};
+  state.rules.forEach(r=>{ (groups[r.group] = groups[r.group] || []).push(r); });
+  const order = GROUPS.map(g=>g.key);
+  const files = [];
+  files.push({name:'manifest.json', data: JSON.stringify({
+    name: state.pack.name, version: state.pack.version, schema_version: state.pack.schema_version,
+    rules: order.filter(k=>groups[k]).map((k,i)=>`rules/${String(i+1).padStart(2,'0')}_${k}.json`),
+    tables: state.pack.tables||[], agents: state.pack.agents||[], ops_lock: state.pack.ops_lock||'ops.lock'
+  }, null, 2)});
+  files.push({name:'schema.sql', data: state.pack.schema_sql || ''});
+  order.filter(k=>groups[k]).forEach((k,i)=>{
+    files.push({name:`rules/${String(i+1).padStart(2,'0')}_${k}.json`, data: JSON.stringify(groups[k], null, 2)});
+  });
+  (state.pack.assets || []).forEach(a=>{
+    if (!files.some(f=>f.name === a.path)) files.push({name:a.path, data:a.text});
+  });
+  return files;
+}
+
+function download(name, bytes, type){
+  const blob = new Blob([bytes], {type});
+  const a = el('a', {href: URL.createObjectURL(blob), download: name});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+
+function exportPack(){
+  const bytes = zipStore(packFiles());
+  download(`${state.pack.name}-rules.zip`, bytes, 'application/zip');
+  toast('已导出 ' + state.pack.name + '-rules.zip');
+}
+
+function importRules(){
+  const inp = el('input', {type:'file', accept:'.json,application/json'});
+  inp.addEventListener('change', async ()=>{
+    const f = inp.files[0]; if(!f) return;
+    try{
+      const txt = await f.text();
+      const j = JSON.parse(txt);
+      const arr = Array.isArray(j) ? j : (Array.isArray(j.rules) ? j.rules : null);
+      if(!arr) throw new Error('不是规则数组（应为 [...] 或 {"rules":[...]}）');
+      arr.forEach(r=>{
+        if(!r.group) r.group = 'missing';
+        state.rules.push(r);
+      });
+      renderAll(); toast(`已导入 ${arr.length} 条规则`);
+    }catch(e){ toast('导入失败：'+e.message); }
+  });
+  inp.click();
+}
+
+/* ---------------- 自检（无头浏览器用） ---------------- */
+function selftest(){
+  const res = [];
+  const add = (name, pass, extra='') => res.push({name, pass, extra});
+  add('规则数=33', state.rules.length === 33, String(state.rules.length));
+  const bad = validateAll().filter(x=>x.errs.length);
+  add('整包无错误', bad.length === 0, bad.map(b=>b.id).join(','));
+  const reds = state.rules.filter(r=>r.group==='red_flag');
+  add('红旗双写', reds.every(r=>{
+    const s = new Set((r.do||[]).filter(a=>a.set).map(a=>a.set));
+    return s.has('red_flags') && s.has('required_checks');
+  }), `${reds.length} 条红旗`);
+  const z = zipStore(packFiles());
+  add('zip 头部', z[0]===0x50 && z[1]===0x4b && z[2]===0x03 && z[3]===0x04, `bytes=${z.length}`);
+  const p = validate({id:'Bad', priority:200, group:'nope', when:{}, do:[{boom:1}]}, state.rules);
+  add('坏规则被抓', p.errs.length >= 4, `${p.errs.length} errors`);
+  const ok = res.every(r=>r.pass);
+  document.title = (ok?'SELFTEST PASS':'SELFTEST FAIL') + ' · ' + res.filter(r=>r.pass).length + '/' + res.length;
+  window.__SELFTEST__ = res;
+  return res;
+}
+
+/* ---------------- 启动 ---------------- */
+function bind(){
+  document.getElementById('btn-new').onclick = newRule;
+  document.getElementById('btn-dup').onclick = dupRule;
+  document.getElementById('btn-del').onclick = delRule;
+  document.getElementById('btn-export').onclick = exportPack;
+  document.getElementById('btn-import').onclick = importRules;
+  document.getElementById('btn-check').onclick = ()=>{
+    const errs = validateAll().reduce((s,x)=>s+x.errs.length,0);
+    renderRight();
+    toast(errs ? `校验未通过：${errs} 个错误` : '校验通过：0 错误');
+  };
+  document.getElementById('q').addEventListener('input', e=>{ state.q = e.target.value; renderList(); });
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+      ['check','dict','pack'].forEach(k=>{
+        document.getElementById('tab-'+k).classList.toggle('hidden', k !== t.dataset.tab);
+      });
+    };
+  });
+}
+function renderAll(){
+  document.getElementById('meta').textContent =
+    `${state.pack.name} v${state.pack.version} · schema ${state.pack.schema_version} · ${state.rules.length} 条规则 · 纯本地`;
+  renderGroups(); renderList(); renderEditor(); renderRight();
+}
+bind();
+state.selected = state.rules[0] ? state.rules[0].id : null;
+renderAll();
+if(new URLSearchParams(location.search).get('selftest') === '1') selftest();
+</script>
+</body>
+</html>

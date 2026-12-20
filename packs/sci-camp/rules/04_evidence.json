@@ -1,0 +1,921 @@
+[
+  {
+    "id": "c13_evidence_missing",
+    "priority": 74,
+    "group": "evidence",
+    "description": "证据缺失：evidence_required=true 但 evidence 表 0 行——结论没有任何可定位证据，只能当假设处理，不能进基线。",
+    "when": {
+      "and": [
+        {
+          "field": "evidence_required",
+          "eq": true
+        },
+        {
+          "field": "evidence_count",
+          "eq": 0
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "证据缺失"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "证据缺失红旗：evidence 表 0 行，结论没有任何可定位证据；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补 evidence 行：写 source 与 locator（DOI、URL、页码或提交哈希），并回填 claim 的 evidence_id；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c14_evidence_unlocatable",
+    "priority": 75,
+    "group": "evidence",
+    "description": "证据不可定位：evidence 有行但 locator 缺失（evidence_unlocatable=true）——证据指向不到具体位置，等于不可复核，同行评审第一步就会卡住。",
+    "when": {
+      "and": [
+        {
+          "exists": "evidence_count"
+        },
+        {
+          "field": "evidence_unlocatable",
+          "eq": true
+        },
+        {
+          "field": "evidence_count",
+          "gt": 0
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "定位红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "定位红旗：evidence 行缺 locator，证据不可定位、不可复核；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补 locator：每行 evidence 补 DOI 或 URL，或页码加表格号加提交哈希；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c15_doc_contradiction",
+    "priority": 76,
+    "group": "evidence",
+    "description": "跨文档矛盾：comparable_claim=true 声称可与公开基准横向比较，但 claims 行没有 evidence 支撑（claims_missing_evidence=true）——宣称的可比性与证据链两头对不上，必有一边口径漂移。",
+    "when": {
+      "and": [
+        {
+          "field": "comparable_claim",
+          "eq": true
+        },
+        {
+          "field": "claims_missing_evidence",
+          "eq": true
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "口径矛盾"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "口径矛盾红旗：comparable_claim 声称可比，但 claims 无 evidence 支撑，两份口径对不上；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "对账：把 claims 的数字与 evidence 记录的数据集、划分、指标定义逐项对齐，漂移处标注；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c16_secondhand_citation",
+    "priority": 77,
+    "group": "evidence",
+    "description": "二手引用：来源写的是转引、二手或据传——中间层可能改过口径，原始表格与数字都没核对过，引用的结论不能当一手证据用。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "转引"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "二手"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "据传"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "转引"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "二手"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "二手红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "二手红旗：来源为转引或二手，非原始记录；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "追一手：按 DOI 或 URL 找到原始论文或原始数据行，引用其表格号与页码；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c17_timestamp_stale",
+    "priority": 78,
+    "group": "evidence",
+    "description": "时间戳过期：数据来自历史存档或往年，且没有复核与时间窗说明——无法判断结论是否已被更新的数据推翻，旧数据上的优势可能早已消失。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "历史"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "往年"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "存档"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "复核"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "复测"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "时间窗"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "时效红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "时效红旗：数据为历史存档且无复核时间窗，结论可能已过期；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "标双时间戳：写清采集时间与最近复核时间，超 24 个月的数据抽 10% 重测；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c18_metric_caliber",
+    "priority": 79,
+    "group": "evidence",
+    "description": "口径不一致：metric 或 delivery 写的是自定义、内部或自评口径——与公开数字定义不同，直接对比会虚高，读者也复现不出同一个数。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "自定义"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "内部"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "自评"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "自评"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "口径红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "口径红旗：指标为自评或自定义口径，不能与公开数字直接对比；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "统一口径：改用公开定义的主指标在同一评测集上报，自评口径降为附录；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c19_out_of_sample",
+    "priority": 80,
+    "group": "evidence",
+    "description": "样本外证据缺失：结论声称泛化或外推，证据却全部来自同一系统或同一批次——没有样本外留出，泛化结论没有任何证据支撑。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "泛化"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "外推"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "跨设备"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "跨批次"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "新设备"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "同一"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "同批"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "自采"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "data_provenance"
+                  },
+                  "sub": {
+                    "const": "单一"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "样本外红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "样本外红旗：声称泛化，但证据全来自同一系统或同一批次；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补样本外留出：按设备、批次或时间留出一整组不进训练，只在该组报一次指标；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c20_no_control",
+    "priority": 81,
+    "group": "evidence",
+    "description": "无对照：结论是相对提升（优于、超过、领先），但 delivery 没有基线或对照设置——提升量无法归因，可能只是评测口径或数据版本变了。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "优于"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "超过"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "提升"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "领先"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "基线"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "对照"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "baseline"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "对比"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "无对照"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "无对照红旗：相对提升结论没有基线或对照设置，提升量不可归因；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补地板基线：给均值、阈值规则、上一版模型三条对照，同一划分并列报指标；"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

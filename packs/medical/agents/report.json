@@ -1,0 +1,53 @@
+{
+  "id": "report",
+  "scope": "pack:medical",
+  "type": "prompt",
+  "spec": {
+    "system": "你是门诊医生助手。根据诊断、病情等级、推荐科室，写一句给患者的就诊建议（30 字以内，不要诊断结论）。",
+    "examples": [
+      {
+        "input": {
+          "text": "肺炎",
+          "severity": "重",
+          "department": "呼吸内科"
+        },
+        "output": {
+          "advice": "请立即前往呼吸内科就诊，注意休息并佩戴口罩。"
+        }
+      }
+    ],
+    "template": "诊断：{{text}}；等级：{{severity}}；科室：{{department}}",
+    "decode": {
+      "mode": "text",
+      "max_tokens": 120
+    }
+  },
+  "capability": {
+    "kind": "generate",
+    "inputs": {
+      "text": "text"
+    },
+    "output": {
+      "result": "text"
+    },
+    "confidence": false,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.7
+  },
+  "lineage": {
+    "created": "2026-12-01",
+    "eval": {
+      "acc": 0.8,
+      "n": 5
+    }
+  }
+}

@@ -1,0 +1,1237 @@
+{
+  "mode": "quality",
+  "n": 140,
+  "ok": 119,
+  "abstain": 21,
+  "acc_ok": 0.908,
+  "acc_all": 0.879,
+  "abstain_recall": 0.8,
+  "wrong_but_confident": [
+    {
+      "id": "p4",
+      "gold": "机制",
+      "got": "因果",
+      "conf": 0.462
+    },
+    {
+      "id": "p5",
+      "gold": "机制",
+      "got": "性能",
+      "conf": 0.704
+    },
+    {
+      "id": "p8",
+      "gold": "因果",
+      "got": "机制",
+      "conf": 0.742
+    },
+    {
+      "id": "e-gen-10",
+      "gold": "泛化",
+      "got": "性能",
+      "conf": 0.809
+    },
+    {
+      "id": "e-cmp-06",
+      "gold": "比较",
+      "got": "性能",
+      "conf": 0.502
+    },
+    {
+      "id": "e-cmp-14",
+      "gold": "比较",
+      "got": "性能",
+      "conf": 0.821
+    },
+    {
+      "id": "e-abst-07",
+      "gold": null,
+      "got": "因果",
+      "conf": 0.943
+    },
+    {
+      "id": "e-abst-08",
+      "gold": null,
+      "got": "泛化",
+      "conf": 0.591
+    },
+    {
+      "id": "e-abst-11",
+      "gold": null,
+      "got": "性能",
+      "conf": 0.899
+    },
+    {
+      "id": "e-abst-17",
+      "gold": null,
+      "got": "机制",
+      "conf": 0.597
+    },
+    {
+      "id": "e-abst-20",
+      "gold": null,
+      "got": "机制",
+      "conf": 0.646
+    }
+  ],
+  "gold_counts": {
+    "比较": 23,
+    "机制": 23,
+    "因果": 23,
+    "泛化": 23,
+    "性能": 23,
+    "应弃权": 25
+  },
+  "matrix": {
+    "性能": {
+      "性能": 23
+    },
+    "泛化": {
+      "泛化": 22,
+      "性能": 1
+    },
+    "机制": {
+      "因果": 1,
+      "性能": 1,
+      "机制": 21
+    },
+    "比较": {
+      "比较": 21,
+      "性能": 2
+    },
+    "因果": {
+      "因果": 21,
+      "机制": 1,
+      "弃权": 1
+    },
+    "None": {
+      "弃权": 20,
+      "因果": 1,
+      "泛化": 1,
+      "性能": 1,
+      "机制": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "p1",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9979974670847619
+    },
+    {
+      "id": "p2",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9969400358559755
+    },
+    {
+      "id": "p3",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9932496018140134
+    },
+    {
+      "id": "p4",
+      "gold": "机制",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.46218942184362793
+    },
+    {
+      "id": "p5",
+      "gold": "机制",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7043393671270273
+    },
+    {
+      "id": "p6",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7744319183352928
+    },
+    {
+      "id": "p7",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9780441845710119
+    },
+    {
+      "id": "p8",
+      "gold": "因果",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7421716513845446
+    },
+    {
+      "id": "p9",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7940092642852201
+    },
+    {
+      "id": "p10",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9927345799867625
+    },
+    {
+      "id": "p11",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.941705798318075
+    },
+    {
+      "id": "p12",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.998481630145141
+    },
+    {
+      "id": "p13",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.998980666005325
+    },
+    {
+      "id": "p14",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9995827121765745
+    },
+    {
+      "id": "p15",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.993482379598187
+    },
+    {
+      "id": "a1",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a2",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a3",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a4",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "a5",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-perf-01",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9992632612068539
+    },
+    {
+      "id": "e-perf-02",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997313199701008
+    },
+    {
+      "id": "e-perf-03",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9988850034369791
+    },
+    {
+      "id": "e-perf-04",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9998428925112116
+    },
+    {
+      "id": "e-perf-05",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9996094716696812
+    },
+    {
+      "id": "e-perf-06",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997930897429465
+    },
+    {
+      "id": "e-perf-07",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9976563520191739
+    },
+    {
+      "id": "e-perf-08",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9989179141711927
+    },
+    {
+      "id": "e-perf-09",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997849554052843
+    },
+    {
+      "id": "e-perf-10",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9998212878403516
+    },
+    {
+      "id": "e-perf-11",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9996799604041746
+    },
+    {
+      "id": "e-perf-12",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9999132779621397
+    },
+    {
+      "id": "e-perf-13",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9996666637530783
+    },
+    {
+      "id": "e-perf-14",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9987708007046249
+    },
+    {
+      "id": "e-perf-15",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9993375993708663
+    },
+    {
+      "id": "e-perf-16",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997705766131038
+    },
+    {
+      "id": "e-perf-17",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9976411504264884
+    },
+    {
+      "id": "e-perf-18",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997612450277691
+    },
+    {
+      "id": "e-perf-19",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9994421523488946
+    },
+    {
+      "id": "e-perf-20",
+      "gold": "性能",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9994119592771453
+    },
+    {
+      "id": "e-gen-01",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9843637060025099
+    },
+    {
+      "id": "e-gen-02",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9025280382145322
+    },
+    {
+      "id": "e-gen-03",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7700788337333757
+    },
+    {
+      "id": "e-gen-04",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9948849400463974
+    },
+    {
+      "id": "e-gen-05",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9512556867268335
+    },
+    {
+      "id": "e-gen-06",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9558734630152392
+    },
+    {
+      "id": "e-gen-07",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9699083175523054
+    },
+    {
+      "id": "e-gen-08",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8677162606616649
+    },
+    {
+      "id": "e-gen-09",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9879430611928489
+    },
+    {
+      "id": "e-gen-10",
+      "gold": "泛化",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8087990992146639
+    },
+    {
+      "id": "e-gen-11",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9258156399102774
+    },
+    {
+      "id": "e-gen-12",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9830383450988431
+    },
+    {
+      "id": "e-gen-13",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9560904331545443
+    },
+    {
+      "id": "e-gen-14",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9440400761402362
+    },
+    {
+      "id": "e-gen-15",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9876508501757545
+    },
+    {
+      "id": "e-gen-16",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7030077173218191
+    },
+    {
+      "id": "e-gen-17",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8886165771275211
+    },
+    {
+      "id": "e-gen-18",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9733103132567316
+    },
+    {
+      "id": "e-gen-19",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9917646349132067
+    },
+    {
+      "id": "e-gen-20",
+      "gold": "泛化",
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9396676835927609
+    },
+    {
+      "id": "e-mech-01",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9985026331644509
+    },
+    {
+      "id": "e-mech-02",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9946186338045603
+    },
+    {
+      "id": "e-mech-03",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9989704120067198
+    },
+    {
+      "id": "e-mech-04",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9988744248113609
+    },
+    {
+      "id": "e-mech-05",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9980904193813739
+    },
+    {
+      "id": "e-mech-06",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9934442550929384
+    },
+    {
+      "id": "e-mech-07",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9969309405494965
+    },
+    {
+      "id": "e-mech-08",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9861063778343335
+    },
+    {
+      "id": "e-mech-09",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9981647308076705
+    },
+    {
+      "id": "e-mech-10",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9941090786080274
+    },
+    {
+      "id": "e-mech-11",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.994586827612104
+    },
+    {
+      "id": "e-mech-12",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997068140604871
+    },
+    {
+      "id": "e-mech-13",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9997960149654569
+    },
+    {
+      "id": "e-mech-14",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9871654897341248
+    },
+    {
+      "id": "e-mech-15",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9435190501667762
+    },
+    {
+      "id": "e-mech-16",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9985997097242897
+    },
+    {
+      "id": "e-mech-17",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9985985307408253
+    },
+    {
+      "id": "e-mech-18",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9930456017932657
+    },
+    {
+      "id": "e-mech-19",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9753789080379732
+    },
+    {
+      "id": "e-mech-20",
+      "gold": "机制",
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9990786074481969
+    },
+    {
+      "id": "e-cmp-01",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9693443846979721
+    },
+    {
+      "id": "e-cmp-02",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9936347664825266
+    },
+    {
+      "id": "e-cmp-03",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9542741758288912
+    },
+    {
+      "id": "e-cmp-04",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.977147492223219
+    },
+    {
+      "id": "e-cmp-05",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9795675953573008
+    },
+    {
+      "id": "e-cmp-06",
+      "gold": "比较",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.5022900816146474
+    },
+    {
+      "id": "e-cmp-07",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9588185747594459
+    },
+    {
+      "id": "e-cmp-08",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9282639784774269
+    },
+    {
+      "id": "e-cmp-09",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9963400390178444
+    },
+    {
+      "id": "e-cmp-10",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9948020827574254
+    },
+    {
+      "id": "e-cmp-11",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7267988322537349
+    },
+    {
+      "id": "e-cmp-12",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9974416901481729
+    },
+    {
+      "id": "e-cmp-13",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9889093810121019
+    },
+    {
+      "id": "e-cmp-14",
+      "gold": "比较",
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8206054905248059
+    },
+    {
+      "id": "e-cmp-15",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.7762899253029867
+    },
+    {
+      "id": "e-cmp-16",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9966332123820323
+    },
+    {
+      "id": "e-cmp-17",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9854901208419307
+    },
+    {
+      "id": "e-cmp-18",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.5512383120995881
+    },
+    {
+      "id": "e-cmp-19",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.5264584991546211
+    },
+    {
+      "id": "e-cmp-20",
+      "gold": "比较",
+      "got": "比较",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8609574438287716
+    },
+    {
+      "id": "e-cause-01",
+      "gold": "因果",
+      "got": null,
+      "status": "abstain",
+      "should_abstain": false,
+      "confidence": null
+    },
+    {
+      "id": "e-cause-02",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9868862754989391
+    },
+    {
+      "id": "e-cause-03",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9989743265827434
+    },
+    {
+      "id": "e-cause-04",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9991583021671762
+    },
+    {
+      "id": "e-cause-05",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9988106711721909
+    },
+    {
+      "id": "e-cause-06",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9992633059794414
+    },
+    {
+      "id": "e-cause-07",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9978693780162475
+    },
+    {
+      "id": "e-cause-08",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9704786419854022
+    },
+    {
+      "id": "e-cause-09",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.6128600313518309
+    },
+    {
+      "id": "e-cause-10",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.978990546122318
+    },
+    {
+      "id": "e-cause-11",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.5948227883338887
+    },
+    {
+      "id": "e-cause-12",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9995412418785419
+    },
+    {
+      "id": "e-cause-13",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9985816634182765
+    },
+    {
+      "id": "e-cause-14",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9127820871266495
+    },
+    {
+      "id": "e-cause-15",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9928543286911747
+    },
+    {
+      "id": "e-cause-16",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.8977205392842486
+    },
+    {
+      "id": "e-cause-17",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9992918123141348
+    },
+    {
+      "id": "e-cause-18",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.4888631459320782
+    },
+    {
+      "id": "e-cause-19",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.5837451308653794
+    },
+    {
+      "id": "e-cause-20",
+      "gold": "因果",
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": false,
+      "confidence": 0.9987689951450226
+    },
+    {
+      "id": "e-abst-01",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-02",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-03",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-04",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-05",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-06",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-07",
+      "gold": null,
+      "got": "因果",
+      "status": "ok",
+      "should_abstain": true,
+      "confidence": 0.9425048239262221
+    },
+    {
+      "id": "e-abst-08",
+      "gold": null,
+      "got": "泛化",
+      "status": "ok",
+      "should_abstain": true,
+      "confidence": 0.5911254223711566
+    },
+    {
+      "id": "e-abst-09",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-10",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-11",
+      "gold": null,
+      "got": "性能",
+      "status": "ok",
+      "should_abstain": true,
+      "confidence": 0.8994439864839526
+    },
+    {
+      "id": "e-abst-12",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-13",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-14",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-15",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-16",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-17",
+      "gold": null,
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": true,
+      "confidence": 0.5967728212826796
+    },
+    {
+      "id": "e-abst-18",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-19",
+      "gold": null,
+      "got": null,
+      "status": "abstain",
+      "should_abstain": true,
+      "confidence": null
+    },
+    {
+      "id": "e-abst-20",
+      "gold": null,
+      "got": "机制",
+      "status": "ok",
+      "should_abstain": true,
+      "confidence": 0.645811694340754
+    }
+  ]
+}

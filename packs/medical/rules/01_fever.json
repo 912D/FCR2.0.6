@@ -1,0 +1,134 @@
+[
+  {
+    "id": "r01_fever_high",
+    "priority": 10,
+    "group": "体温分级",
+    "description": "体温 ≥ 39℃ 判为高热",
+    "when": {
+      "and": [
+        {
+          "exists": "fever"
+        },
+        {
+          "field": "fever",
+          "ge": 39
+        },
+        {
+          "missing": "fever_level"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "fever_level",
+        "value": {
+          "const": "高热",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r02_fever_mid",
+    "priority": 20,
+    "group": "体温分级",
+    "description": "体温 37.5~39℃ 判为中热",
+    "when": {
+      "and": [
+        {
+          "exists": "fever"
+        },
+        {
+          "and": [
+            {
+              "field": "fever",
+              "ge": 37.5
+            },
+            {
+              "field": "fever",
+              "lt": 39
+            }
+          ]
+        },
+        {
+          "missing": "fever_level"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "fever_level",
+        "value": {
+          "const": "中热",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r03_fever_low",
+    "priority": 30,
+    "group": "体温分级",
+    "description": "体温 37.2~37.5℃ 判为低热",
+    "when": {
+      "and": [
+        {
+          "exists": "fever"
+        },
+        {
+          "and": [
+            {
+              "field": "fever",
+              "ge": 37.2
+            },
+            {
+              "field": "fever",
+              "lt": 37.5
+            }
+          ]
+        },
+        {
+          "missing": "fever_level"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "fever_level",
+        "value": {
+          "const": "低热",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r04_no_fever",
+    "priority": 40,
+    "group": "体温分级",
+    "description": "体温 < 37.2℃ 判为无发热",
+    "when": {
+      "and": [
+        {
+          "exists": "fever"
+        },
+        {
+          "field": "fever",
+          "lt": 37.2
+        },
+        {
+          "missing": "fever_level"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "fever_level",
+        "value": {
+          "const": "无发热",
+          "kind": "text"
+        }
+      }
+    ]
+  }
+]

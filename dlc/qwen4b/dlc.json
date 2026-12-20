@@ -1,0 +1,17 @@
+{
+  "dlc_version": "1.0",
+  "id": "qwen4b",
+  "name": "Qwen3.5-4B（Q4_K_M）",
+  "description": "4B 通用模型：标签判定比 0.8B 稳（五类探针 5/5），本机实测加载约 12 秒、单条 1.7-2.1 秒（长输出按 8.5 token/s 线性增加）；显存只有 4GB，不建议开 GPU 层。",
+  "kind": "llama_cpp",
+  "model": "models/qwen3.5-4b-Q4_K_M.gguf",
+  "model_url": "https://hf-mirror.com/ggml-org/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf",
+  "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
+  "context": 8192,
+  "sessions": 2,
+  "threads": 8,
+  "gpu_layers": 0,
+  "limits": { "max_tokens": 512, "timeout_s": 900, "max_input_chars": 20000 },
+  "capabilities": [ "classify", "extract", "score" ],
+  "requires": { "core": ">=2.1.1", "contract": ">=1.0.3" }
+}

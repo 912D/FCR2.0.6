@@ -1,0 +1,1160 @@
+[
+  {
+    "id": "b17_table_small_no_prior",
+    "priority": 62,
+    "group": "candidate",
+    "description": "适用：表格、回归/分类、n_eff<1000、无先验。候选：正则化线性 + GBDT；先线性后树。",
+    "when": {
+      "and": [
+        {
+          "exists": "n_eff"
+        },
+        {
+          "field": "modality",
+          "eq": "table"
+        },
+        {
+          "field": "goal_type",
+          "in": [
+            "regression",
+            "classification"
+          ]
+        },
+        {
+          "field": "n_eff",
+          "lt": 1000
+        },
+        {
+          "or": [
+            {
+              "missing": "prior"
+            },
+            {
+              "field": "prior",
+              "eq": null
+            },
+            {
+              "field": "prior",
+              "eq": ""
+            },
+            {
+              "field": "prior",
+              "eq": "none"
+            },
+            {
+              "field": "prior",
+              "eq": "unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：正则化线性模型（岭回归/逻辑回归）与梯度提升树（LightGBM/XGBoost）；因为 n_eff<1000 且无先验，线性头方差低、树能补非线性，先线性后树；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：同 split_rule 跑岭回归/逻辑回归与默认 LightGBM，5 折报均值±标准差；线性不输则树只作补充；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b18_table_large_no_prior",
+    "priority": 63,
+    "group": "candidate",
+    "description": "适用：表格、回归/分类、n_eff≥1000、无先验。候选：GBDT + MLP。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "table"
+        },
+        {
+          "field": "goal_type",
+          "in": [
+            "regression",
+            "classification"
+          ]
+        },
+        {
+          "field": "n_eff",
+          "ge": 1000
+        },
+        {
+          "or": [
+            {
+              "missing": "prior"
+            },
+            {
+              "field": "prior",
+              "eq": null
+            },
+            {
+              "field": "prior",
+              "eq": ""
+            },
+            {
+              "field": "prior",
+              "eq": "none"
+            },
+            {
+              "field": "prior",
+              "eq": "unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：GBDT（LightGBM/XGBoost）与 MLP；因为 n_eff≥1000 足以支撑交互与非线性，GBDT 抗特征尺度、MLP 适合平滑高维；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：默认 LightGBM 与 1–2 隐层 MLP，同划分同早停，报均值±标准差与训练时间；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b19_table_monotonic_prior",
+    "priority": 64,
+    "group": "candidate",
+    "description": "适用：表格且 prior 含单调/物理/守恒。候选：单调约束 GBDT + 物理约束线性模型。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "table"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "单调"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "monotonic"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "物理"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "physics"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "守恒"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "conservation"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：单调约束 GBDT 与带物理约束的线性模型；因为先验可写成单调/守恒约束，能在小数据外推时限制违规；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：单调约束 LightGBM 对无约束同树数，同划分报单调违规率与指标；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b20_image_cnn_vit",
+    "priority": 65,
+    "group": "candidate",
+    "description": "适用：modality=image。候选：CNN（ResNet）+ ViT（有预训练时）。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "image"
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：CNN（ResNet）与 ViT（有预训练权重时）；因为图像有局部相关与平移不变，CNN 归纳偏置强，ViT 需预训练或大数据；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：ResNet-18 从零训练与线性探针各一版，同划分报 top-1 或 MAE；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b21_graph_gnn",
+    "priority": 66,
+    "group": "candidate",
+    "description": "适用：modality=graph，或 prior 含关系/拓扑。候选：GNN（GCN/GAT），边为噪声时先 MLP。",
+    "when": {
+      "or": [
+        {
+          "field": "modality",
+          "eq": "graph"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "关系"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "relational"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "拓扑"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "topology"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：GNN（GCN/GAT）；因为样本间有显式边，消息传递能利用邻域；边若为噪声先用 MLP 地板；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：2 层 GCN 与同特征 MLP，同按图分组划分，报指标差与过平滑诊断；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b22_equivariant_network",
+    "priority": 67,
+    "group": "candidate",
+    "description": "适用：prior 含等变/对称。候选：等变网络（E(3)/SE(3)/C4 等变 CNN）。",
+    "when": {
+      "or": [
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "等变"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "equivariance"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "对称"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "prior"
+              },
+              "sub": {
+                "const": "symmetry"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：等变网络（E(3)/SE(3)/C4 等变 CNN）；因为群作用已知，硬编码等变比从数据学更省样本；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：同参数量级通用网络 vs 等变网络，同划分报指标差与旋转/置换鲁棒性；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b23_sequence_ssm",
+    "priority": 68,
+    "group": "candidate",
+    "description": "适用：modality=sequence 且任务含时序/寿命。候选：状态空间（Mamba/S4）+ 时序 Transformer（PatchTST）。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "sequence"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "时序"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "时间序列"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "寿命"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "forecast"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：状态空间模型（Mamba/S4）与时序 Transformer（PatchTST）；因为长程依赖与变长历史，SSM 线性复杂度、PatchTST 擅长多变量分块；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：单层 SSM 或小 PatchTST 对 ARIMA/线性地板，同前向切分报 MAE；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b24_text_transformer",
+    "priority": 69,
+    "group": "candidate",
+    "description": "适用：modality=text。候选：微调 BERT 类 + TF-IDF 线性（小样本先线性）。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "text"
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：微调预训练 Transformer（BERT 类）与 TF-IDF+线性；因为文本语义依赖上下文，小样本先 TF-IDF 线性更稳；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：TF-IDF+逻辑回归/岭回归，同划分报 macro F1；微调版须同预算对照；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b25_generation_diffusion_ar",
+    "priority": 70,
+    "group": "candidate",
+    "description": "适用：goal_type=generation。候选：扩散 + 自回归；连续高维用扩散，离散序列用 AR。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "generation"
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：扩散模型与自回归模型；因为生成要建模联合分布，连续高维用扩散、离散序列用自回归；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：小规模扩散或 n-gram/AR 地板，同数据报样本质量与似然/多样性；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b26_retrieval_two_tower",
+    "priority": 71,
+    "group": "candidate",
+    "description": "适用：task_use 含检索/召回/双塔。候选：双塔召回 + 交叉编码器重排。",
+    "when": {
+      "or": [
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "检索"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "retrieval"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "召回"
+              }
+            }
+          }
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "双塔"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：双塔召回 + 交叉编码器重排；因为候选量大，双塔做粗筛、交叉重排提精度；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：BM25 或单塔双塔，同候选集报 Recall@k 与 NDCG@10，并给重排延迟预算；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b27_ranking_lambdamart",
+    "priority": 72,
+    "group": "candidate",
+    "description": "适用：goal_type=ranking。候选：LambdaMART + ListNet；排序损失直接优化 NDCG。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "ranking"
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：LambdaMART（GBDT 排序）与 ListNet；因为排序损失直接优化 NDCG，pointwise 回归不适配；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：LambdaMART 对 pointwise GBDT，同候选集报 NDCG@10 与 MAP；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b28_small_sample_pretrained_probe",
+    "priority": 73,
+    "group": "candidate",
+    "description": "适用：n_eff<100 且非表格模态。候选：预训练骨干冻结 + 线性探针（必要时小样本微调）。",
+    "when": {
+      "and": [
+        {
+          "exists": "n_eff"
+        },
+        {
+          "field": "n_eff",
+          "lt": 100
+        },
+        {
+          "not": {
+            "field": "modality",
+            "eq": "table"
+          }
+        },
+        {
+          "not": {
+            "field": "modality",
+            "eq": null
+          }
+        },
+        {
+          "not": {
+            "field": "modality",
+            "eq": ""
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "candidate"
+            },
+            {
+              "field": "candidate",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "candidate",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "candidate",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "candidate"
+            },
+            {
+              "const": "；候选族：预训练骨干冻结 + 线性探针（必要时小样本微调）；因为 n_eff<100 从零训练会过拟合，冻结特征+线性头方差低；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "验证候选族最小基线：冻结骨干+逻辑回归/岭回归，同划分报指标；微调须同预算并报过拟合 gap；"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

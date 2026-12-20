@@ -1,0 +1,22 @@
+{
+  "name": "demo",
+  "version": "0.1.0",
+  "schema_version": "1.0.0",
+  "rules": [
+    "rules/01_region_default.json",
+    "rules/02_discount_default.json",
+    "rules/03_status_default.json",
+    "rules/04_region_group.json",
+    "rules/05_grade_tier.json",
+    "rules/06_vip_discount.json",
+    "rules/07_bulk_discount.json",
+    "rules/08_negative_amount.json",
+    "rules/09_net_amount.json",
+    "rules/10_foreach_vip_count.json",
+    "rules/11_final_amount.json",
+    "rules/12_risk_label.json"
+  ],
+  "tables": ["orders"],
+  "agents": ["agents/demo_judge.json", "agents/demo_judge2.json"],
+  "ops_lock": "ops.lock"
+}

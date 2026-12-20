@@ -1,0 +1,18 @@
+{
+  "dlc_version": "1.0",
+  "id": "demo-upgrade",
+  "name": "示例升级包（占位）",
+  "description": "演示 DLC 机制：复用主模型权重，只缩小输出预算并替换 classify 提示词。真正的 4B/9B 升级包换成自己的 model 路径即可。",
+  "kind": "llama_cpp",
+  "model": "models/qwen3.5-0.8b-Q8_0.gguf",
+  "context": 16384,
+  "sessions": 4,
+  "threads": 8,
+  "gpu_layers": 0,
+  "limits": {"max_tokens": 256, "timeout_s": 180, "max_input_chars": 20000},
+  "capabilities": ["classify", "extract"],
+  "prompts": {
+    "classify": "你是科研论断分类器。只输出一个 JSON 对象，键名固定为 label。"
+  },
+  "requires": {"core": ">=2.1.0", "contract": ">=1.0.3"}
+}

@@ -1,0 +1,323 @@
+[
+  {
+    "id": "c24_accept_missing_clear",
+    "priority": 95,
+    "group": "acceptance",
+    "description": "验收一（必查项清零）：裁决为信息不足时不允许验收，acceptance 记不通过，acceptance_done 保持 false，required_checks 写核销 missing_inputs 的动作——六问没补齐，验收就是走过场。",
+    "when": {
+      "and": [
+        {
+          "missing": "acceptance_done"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "verdict"
+              },
+              "sub": {
+                "const": "信息不足"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "acceptance",
+        "value": {
+          "const": "验收不通过：必查项未清零（missing_inputs 非空），六问补齐前不做验收。"
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核销 missing_inputs：逐条补齐后把该条从 missing_inputs 删掉，清零后重跑；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "acceptance_done",
+        "value": {
+          "const": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "c25_accept_red_clear",
+    "priority": 96,
+    "group": "acceptance",
+    "description": "验收二（红旗清零）：裁决为先处理红旗时不允许验收，acceptance 记不通过，acceptance_done 保持 false，required_checks 写红旗逐条核销动作——红旗没清零就验收，等于把已知缺陷写进基线。",
+    "when": {
+      "and": [
+        {
+          "missing": "acceptance_done"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "verdict"
+              },
+              "sub": {
+                "const": "先处理红旗"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "acceptance",
+        "value": {
+          "const": "验收不通过：红旗未清零（red_flags 非空），逐条处理并附证据后才能申请验收。"
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核销红旗：按 red_flags 每条对应的 required_checks 复跑一次，把结果写进 checks.note；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "acceptance_done",
+        "value": {
+          "const": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "c26_accept_evidence_chain",
+    "priority": 97,
+    "group": "acceptance",
+    "description": "验收三（证据链完整）：可进基线但证据链断（无 evidence、claim 未挂 evidence_id、locator 缺失，或 evidence_count 未算出）时不允许验收，acceptance 记不通过，acceptance_done 保持 false。",
+    "when": {
+      "and": [
+        {
+          "missing": "acceptance_done"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "verdict"
+              },
+              "sub": {
+                "const": "可进基线"
+              }
+            }
+          }
+        },
+        {
+          "or": [
+            {
+              "missing": "evidence_count"
+            },
+            {
+              "field": "evidence_count",
+              "eq": 0
+            },
+            {
+              "field": "claims_missing_evidence",
+              "eq": true
+            },
+            {
+              "field": "evidence_unlocatable",
+              "eq": true
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "acceptance",
+        "value": {
+          "const": "验收不通过：证据链不完整（无证据、claim 未挂 evidence_id、locator 缺失或计数缺失）。"
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补证据链：每条 claim 指到 evidence_id，每行 evidence 必须有 locator，补齐后复跑计数；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "acceptance_done",
+        "value": {
+          "const": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "c27_accept_reproduce",
+    "priority": 98,
+    "group": "acceptance",
+    "description": "验收四（复跑一致）：可进基线且证据链完整才写通过态——acceptance 写四条核销结果，required_checks 写复跑、冻结、地板差三条可核销动作，acceptance_done 置 true；与验收三按证据链状态互斥。",
+    "when": {
+      "and": [
+        {
+          "missing": "acceptance_done"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "verdict"
+              },
+              "sub": {
+                "const": "可进基线"
+              }
+            }
+          }
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "missing": "evidence_count"
+              },
+              {
+                "field": "evidence_count",
+                "eq": 0
+              },
+              {
+                "field": "claims_missing_evidence",
+                "eq": true
+              },
+              {
+                "field": "evidence_unlocatable",
+                "eq": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "acceptance",
+        "value": {
+          "const": "验收通过：①必查项清零 ②红旗清零 ③证据链完整 ④复跑一致（同划分同种子两次主指标差不超过报告精度）。"
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "复跑一致：同一划分与同一随机种子跑两次，两次主指标差不超过报告精度（如 MAE 差不超过 0.1）才允许进基线；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "冻结协议：把划分文件、随机种子、数据版本哈希写进 acceptance，之后不许再改；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "报地板差：给出与人工或规则地板基线的差值及区间，写明超过多少才算通过；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "acceptance_done",
+        "value": {
+          "const": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "c28_acceptance_human_baseline",
+    "priority": 98,
+    "group": "acceptance",
+    "description": "人工基线：验收时必须有一条非 ML 地板（人工标注一致率或阈值规则），否则无法判断模型是否值得上线。",
+    "when": {
+      "not": {
+        "calc": {
+          "op": "str.contains",
+          "inputs": {
+            "s": {
+              "field": "required_checks"
+            },
+            "sub": {
+              "const": "人工基线"
+            }
+          }
+        }
+      }
+    },
+    "do": [
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "需补人工基线：给一条非 ML 地板（人工标注一致率或阈值规则）及其指标，作为模型必须超过的下限；"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

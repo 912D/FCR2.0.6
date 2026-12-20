@@ -1,0 +1,48 @@
+[
+  {
+    "id": "r10_foreach_vip_count",
+    "priority": 999,
+    "group": "aggregate",
+    "description": "遍历数据库 + 赋值：先把计数器重置为 0（保证重跑幂等），再统计 orders 里 vip 行数。放在最后：空表时它只重置计数器、不写业务字段",
+    "when": {
+      "exists": "orders"
+    },
+    "do": [
+      {
+        "set": "vip_count",
+        "value": {
+          "const": 0
+        }
+      },
+      {
+        "foreach": "orders",
+        "as": "row",
+        "limit": 100,
+        "do": [
+          {
+            "if": {
+              "field": "row.vip",
+              "eq": true
+            },
+            "then": [
+              {
+                "set": "vip_count",
+                "value": {
+                  "arith": "+",
+                  "args": [
+                    {
+                      "field": "vip_count"
+                    },
+                    {
+                      "const": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

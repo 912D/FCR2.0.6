@@ -1,0 +1,23 @@
+[
+  { "id": 1, "table_id": "deals", "data": { "name": "陈曦", "amount": 12800, "region": "华东", "vip": true, "age": 34, "visits": 6, "level": null, "risk_score": 12, "grade": null, "note": null, "label": null } },
+  { "id": 2, "table_id": "deals", "data": { "name": "李慕白", "amount": 52000, "region": "华东", "vip": false, "age": 41, "visits": 12, "level": null, "risk_score": 35, "grade": null, "note": "胸痛三天，既往高血压", "label": null } },
+  { "id": 3, "table_id": "deals", "data": { "name": "王砚秋", "amount": 3200, "region": "西南", "vip": false, "age": 27, "visits": 1, "level": null, "risk_score": 5, "grade": null, "note": null, "label": null } },
+  { "id": 4, "table_id": "deals", "data": { "name": "赵一鸣", "amount": 76000, "region": "华南", "vip": true, "age": 63, "visits": 21, "level": null, "risk_score": 48, "grade": null, "note": null, "label": null } },
+  { "id": 5, "table_id": "deals", "data": { "name": "周惠", "amount": 8900, "region": "华北", "vip": true, "age": 38, "visits": 4, "level": "银卡", "risk_score": 18, "grade": null, "note": null, "label": null } },
+  { "id": 6, "table_id": "deals", "data": { "name": "吴桐", "amount": 1500, "region": "华东", "vip": false, "age": 22, "visits": 0, "level": null, "risk_score": 3, "grade": null, "note": null, "label": null } },
+  { "id": 7, "table_id": "deals", "data": { "name": "郑观", "amount": 43000, "region": "华南", "vip": false, "age": 55, "visits": 9, "level": null, "risk_score": 82, "grade": null, "note": null, "label": null } },
+  { "id": 8, "table_id": "deals", "data": { "name": "孙可", "amount": 990, "region": "西北", "vip": false, "age": 31, "visits": 2, "level": null, "risk_score": 7, "grade": null, "note": null, "label": null } },
+  { "id": 9, "table_id": "deals", "data": { "name": "何雨", "amount": 23800, "region": "华中", "vip": true, "age": 29, "visits": 15, "level": null, "risk_score": 26, "grade": null, "note": "客户回访：试用反馈良好", "label": null } },
+  { "id": 10, "table_id": "deals", "data": { "name": "冯北辰", "amount": 120000, "region": "华东", "vip": true, "age": 47, "visits": 33, "level": null, "risk_score": 91, "grade": null, "note": null, "label": null } },
+  { "id": 11, "table_id": "deals", "data": { "name": "许静", "amount": 6700, "region": "东北", "vip": false, "age": 68, "visits": 7, "level": null, "risk_score": 14, "grade": null, "note": null, "label": null } },
+  { "id": 12, "table_id": "deals", "data": { "name": "邓文", "amount": 30500, "region": "华南", "vip": false, "age": 36, "visits": 2, "level": null, "risk_score": 41, "grade": null, "note": null, "label": null } },
+  { "id": 13, "table_id": "deals", "data": { "name": "罗青", "amount": 0, "region": "西南", "vip": false, "age": 25, "visits": 0, "level": null, "risk_score": 0, "grade": null, "note": null, "label": null } },
+  { "id": 14, "table_id": "deals", "data": { "name": "高岑", "amount": 128000, "region": "华北", "vip": true, "age": 59, "visits": 18, "level": "金卡", "risk_score": 73, "grade": null, "note": null, "label": null } },
+
+  { "id": 101, "table_id": "orders", "data": { "deal_id": 1, "status": "已发货", "qty": 2, "refunded": false } },
+  { "id": 102, "table_id": "orders", "data": { "deal_id": 2, "status": "退款", "qty": 1, "refunded": true } },
+  { "id": 103, "table_id": "orders", "data": { "deal_id": 4, "status": "已完成", "qty": 5, "refunded": false } },
+  { "id": 104, "table_id": "orders", "data": { "deal_id": 4, "status": "退款", "qty": 1, "refunded": true } },
+  { "id": 105, "table_id": "orders", "data": { "deal_id": 10, "status": "部分退款", "qty": 3, "refunded": true } },
+  { "id": 106, "table_id": "orders", "data": { "deal_id": 14, "status": "已完成", "qty": 8, "refunded": false } }
+]

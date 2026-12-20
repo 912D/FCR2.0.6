@@ -1,0 +1,98 @@
+/* 06 诊断面板增量样式 —— 状态卡是这一页的主角，其余表格退到下面 */
+
+.status-card { overflow: hidden; }
+
+/* 状态色只铺一层很淡的光晕：引擎缺席是降级，不是事故 */
+.status-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -58%;
+  right: -10%;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--warn-weak), transparent 70%);
+}
+.status-card.is-ok::after { background: radial-gradient(circle, var(--ok-weak), transparent 70%); }
+.status-card > * { position: relative; z-index: 1; }
+
+.status-body { padding: var(--s-5) var(--s-6); }
+
+.status-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-4) var(--s-5);
+  align-items: start;
+}
+
+.status-card .lamp { width: 10px; height: 10px; margin-top: 7px; }
+
+.status-title {
+  font: 600 var(--t-title)/1.3 var(--mono);
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+.status-detail {
+  margin-top: 6px;
+  font-size: var(--t-body);
+  color: var(--body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.status-meta {
+  margin-top: 8px;
+  font: var(--t-tiny)/1.5 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.status-main { min-width: 0; }
+.status-notes { margin-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+
+.status-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-2);
+  text-align: right;
+}
+.status-hint { max-width: 30ch; }
+
+/* 自检 7 项：序号 / 结果 / 名称 / 代码，代码过长时截断，完整值在 title 里 */
+.diag-checks { display: flex; flex-direction: column; }
+.diag-check-row {
+  display: grid;
+  grid-template-columns: 26px auto minmax(0, 1fr) minmax(0, 42%);
+  align-items: center;
+  gap: var(--s-3);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--t-small);
+}
+.diag-check-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.diag-check-no { color: var(--faint); font-size: var(--t-tiny); }
+.diag-check-name { color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.diag-check-code {
+  color: var(--muted);
+  font-size: var(--t-tiny);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diag-stage { font-size: var(--t-small); color: var(--body); overflow-wrap: anywhere; }
+
+/* 错误码带释义时改成一行一条，纯码值时仍是紧凑的芯片流 */
+.codes.is-detailed { flex-direction: column; align-items: flex-start; }
+.diag-code { display: inline-flex; align-items: baseline; gap: 8px; }
+
+@media (max-width: 620px) {
+  .status-body { padding: var(--s-4); }
+  .status-grid { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); }
+  .status-side { grid-column: 1 / -1; align-items: flex-start; text-align: left; }
+  .status-hint { max-width: none; }
+  .diag-check-row { grid-template-columns: 26px auto minmax(0, 1fr); }
+  .diag-check-code { grid-column: 1 / -1; text-align: left; }
+}

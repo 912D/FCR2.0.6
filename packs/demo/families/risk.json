@@ -1,0 +1,25 @@
+{
+  "id": "risk",
+  "capability": {
+    "kind": "classify",
+    "labels": [
+      "low",
+      "high"
+    ]
+  },
+  "members": [
+    {
+      "persona": "demo_judge",
+      "g0": 0.6
+    },
+    {
+      "persona": "demo_judge2",
+      "g0": 0.4
+    }
+  ],
+  "gate": {
+    "max_delta": 0.15,
+    "cooldown_steps": 5,
+    "learning": false
+  }
+}

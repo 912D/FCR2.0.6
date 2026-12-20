@@ -1,0 +1,5320 @@
+[
+  {
+    "id": "a19_leak_same_system",
+    "priority": 20,
+    "group": "red_flag",
+    "description": "数据泄漏·同体系：leakage 标明训练/验证共享同一材料体系或同一受试者，样本不独立，模型可能记住个体而非规律。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "same_system"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "同体系泄漏（same_system）：训练与验证共享体系/受试者，样本不独立，指标不可信；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按 sample_unit/system_id 整组切分（GroupKFold 或 leave-one-system-out），split_rule 填 group_by_system；报折数 k、每折体系数、训练/验证体系重叠数（应为 0），并报随机切分与整组切分的主指标差（百分点）。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a20_leak_same_batch",
+    "priority": 21,
+    "group": "red_flag",
+    "description": "数据泄漏·同批次：leakage 标明训练/验证来自同一实验批次，批效应会被当成信号，指标偏乐观。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "same_batch"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "同批次泄漏（same_batch）：批内相关性强，训练与验证共享批效应，指标偏乐观；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按 batch_id 整组留出，split_rule 填 group_by_batch；报训练/验证批次数、每批样本数（验证批数<5 时改 leave-one-batch-out）与折间指标标准差。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a21_leak_same_field",
+    "priority": 22,
+    "group": "red_flag",
+    "description": "数据泄漏·同视场：leakage 标明同一图/同一视场切块后分到两侧，训练集见过验证图，块间重叠抬高指标。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "same_field"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "同视场泄漏（same_field）：切块重叠导致训练集见过验证图，指标虚高；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按 field_id 整组切分，split_rule 填 group_by_field；报 patch 尺寸与步长、块重叠率（应为 0）、每折视场数，并报重切后指标下降幅度。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a22_leak_same_time",
+    "priority": 23,
+    "group": "red_flag",
+    "description": "数据泄漏·时序：leakage 标明同时段/随机切分打乱时间顺序，验证集含训练之后的样本，线上必失效。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "same_time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "时序泄漏（same_time）：用未来预测过去，离线指标不能代表上线表现；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "改前向切分：训练集时间严格早于验证集，留 ≥1 个时间窗的 gap，split_rule 填 time_forward；报切点日期、gap 长度、训练/验证样本数。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a23_leak_preprocess_full",
+    "priority": 24,
+    "group": "red_flag",
+    "description": "数据泄漏·预处理：leakage 标明标准化/PCA/特征选择在全集 fit 后再切分，验证集统计量进入训练。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "preprocess_full"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "预处理泄漏（preprocess_full）：统计量含验证集信息，指标虚高；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "把 scaler/PCA/特征选择放进 Pipeline，只在训练折 fit（fit 样本数=训练折 n_eff）、验证/测试折只 transform；报 fit 样本数、降维维数与泄漏前后指标差。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a24_leak_aug_before_split",
+    "priority": 25,
+    "group": "red_flag",
+    "description": "数据泄漏·增广：leakage 标明先增广再切分，同一原样本的多个变体跨训练/验证两侧，等价重复样本。",
+    "when": {
+      "and": [
+        {
+          "exists": "leakage"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "leakage"
+              },
+              "sub": {
+                "const": "aug_before_split"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "增广泄漏（aug_before_split）：同源变体跨集，等价于重复样本，验证指标失真；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "先按 sample_unit 切分、再只对训练折增广，split_rule 填 split_then_augment；报每个原样本变体数、训练/验证变体总数、验证集中同源变体数（应为 0）。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a25_small_n_deep_model",
+    "priority": 26,
+    "group": "red_flag",
+    "description": "小样本·深度模型：n_eff<100 仍以深度网络为主模型，参数量远多于有效样本，方差主导。",
+    "when": {
+      "and": [
+        {
+          "exists": "n_eff"
+        },
+        {
+          "field": "n_eff",
+          "lt": 100
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "deep"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "样本量不足：小样本深度模型（n_eff<100）：参数远多于有效样本，方差主导，指标置信区间宽、易过拟合；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补 LogReg/GBDT 线性树基线，报 5×5 折 CV 均值±标准差；画学习曲线 n=25/50/75/100 并报验证误差斜率（仍下降=数据不足）；主表须并列基线与深度模型及差值 95% CI。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a26_tiny_n_any_model",
+    "priority": 27,
+    "group": "red_flag",
+    "description": "极小样本：n_eff<30，任何模型（含线性/树）的估计都不稳定，单次划分不足以支持结论。",
+    "when": {
+      "and": [
+        {
+          "exists": "n_eff"
+        },
+        {
+          "field": "n_eff",
+          "lt": 30
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "极小样本（n_eff<30）：任何模型都无法稳定估计，单次指标不足以支持结论；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "报 n_eff 实测值与每类样本数；改用 leave-one-out 或重复 5×5 折 CV，报最小/中位/最大指标；n_eff<30 时只允许探索性结论，禁止写“显著提升”。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a27_sample_unit_not_independent",
+    "priority": 28,
+    "group": "red_flag",
+    "description": "有效样本量口径错误：sample_unit 不是独立单位（时间点/切块/文件行），n_eff 被高估，样本量类结论不可信。",
+    "when": {
+      "and": [
+        {
+          "exists": "sample_unit"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "时间点"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "切块"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "窗口"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "每行"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "设备"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "体系"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "受试者"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "患者"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "批次"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "分子"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "结构"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "sample_unit"
+                    },
+                    "sub": {
+                      "const": "子集"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "n_eff 口径可疑：sample_unit 非独立单位（时间点/切块/行），n_eff 虚高，样本量类结论不可信；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按独立单位重算 n_eff：报原值、按 sample_unit 聚合后的组数、两者比值；sample_unit 改成 subject/molecule/structure/batch 之一；比值>1.5 时用组数重跑主指标。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a28_split_ratio_imbalanced",
+    "priority": 29,
+    "group": "red_flag",
+    "description": "划分比例失衡：split_rule 文本显式写出训练:验证 ≥10:1，验证集过小、指标方差大（文本启发式：schema 无训练/验证样本数列，未写比例者不触发，会漏报）。",
+    "when": {
+      "and": [
+        {
+          "exists": "split_rule"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "10:1"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "11:1"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "20:1"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "50:1"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "100:1"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "95:5"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "99:1"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "训练/验证比例失衡（≥10:1）：验证集过小，指标方差大且易被单折主导，结论不可复现；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "在 split_rule 写出训练/验证/测试样本数与比例；报验证集样本数（应 ≥ 总样本 10%）与验证集每类最少样本数（<10 时改分层 k 折或重复留出）。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a29_quality_missing",
+    "priority": 30,
+    "group": "red_flag",
+    "description": "数据质量·缺失：quality 标明存在缺失，但比例、插补方式与拟合范围未说明；插补若在全量 fit 还会变成泄漏。",
+    "when": {
+      "and": [
+        {
+          "exists": "quality"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "quality"
+              },
+              "sub": {
+                "const": "missing"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "缺失值未处理（missing）：缺失比例与插补策略未说明，插补在全量 fit 时还会引入泄漏；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "报每列缺失率（>5% 逐列列出）、缺失模式（MCAR/MAR/MNAR）、插补方法与 fit 范围（仅训练折）；缺失率>30% 的列在结论中单列说明或剔除。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a30_quality_duplicate",
+    "priority": 31,
+    "group": "red_flag",
+    "description": "数据质量·重复：quality 标明存在重复行，同一主键可能同时出现在训练与验证两侧，等价于泄漏。",
+    "when": {
+      "and": [
+        {
+          "exists": "quality"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "quality"
+              },
+              "sub": {
+                "const": "duplicate"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "重复样本（duplicate）：同主键多行未去重，训练/验证重复出现等价于泄漏；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按主键（sample_unit/id）去重，报去重前/后行数、重复组数与每组条数；写明保留规则（首条/均值）；去重后重新切分并重跑主指标。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a31_quality_outlier_unit",
+    "priority": 32,
+    "group": "red_flag",
+    "description": "数据质量·异常值/量纲：quality 标明存在异常值或测量误差，极端值或单位混用会拉偏损失与指标（两者同属数值口径未核，合为一条）。",
+    "when": {
+      "and": [
+        {
+          "exists": "quality"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "quality"
+                  },
+                  "sub": {
+                    "const": "outlier"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "quality"
+                  },
+                  "sub": {
+                    "const": "measurement_error"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "quality"
+                  },
+                  "sub": {
+                    "const": "unit"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "异常值与量纲未核（outlier/measurement_error）：极端值或单位混用会拉偏损失与指标；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "每个数值列报 min/P1/P50/P99/max 与单位；按 3×IQR 或 |z|>3 标异常并报条数（>1% 需处理）；单位统一到 SI 并报换算系数与受影响行数。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a32_quality_drift",
+    "priority": 33,
+    "group": "red_flag",
+    "description": "数据质量·分布漂移：quality 标明存在分布漂移，训练与验证/线上分布不一致，离线指标不能外推。",
+    "when": {
+      "and": [
+        {
+          "exists": "quality"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "quality"
+                  },
+                  "sub": {
+                    "const": "drift"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "quality"
+                  },
+                  "sub": {
+                    "const": "shift"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "分布漂移（drift）：训练与验证/线上分布不一致，离线指标不能外推到上线；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按时间/批次/来源分组，数值列报 KS 统计量与 p 值、类别列报 PSI；PSI>0.1 或 KS p<0.05 的特征逐个列出（报漂移特征数/总特征数）；必要时按时间重切并重跑。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b01_metric_r2_for_classification",
+    "priority": 34,
+    "group": "red_flag",
+    "description": "触发：goal_type=classification 且 metric 含 r2/r²/决定系数。处置：分类主指标不得用 R²，改报 accuracy 与宏 F1。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "classification"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "r2"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "r²"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "决定系数"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者在分类任务上报 R²：标签是离散类别，R² 解释的是连续值方差，无法反映误分类与类别间代价，读者会把“方差解释高”误读为“分类准”；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 metric 字段：确认 goal_type=classification 且 metric 含 r2/r²；要求改报 accuracy 与宏平均 F1（不平衡时加 PR-AUC），附混淆矩阵与每类支持度；若保留概率评分，改报 Brier/LogLoss，不得把 R² 当分类主指标；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b02_metric_acc_for_regression",
+    "priority": 35,
+    "group": "red_flag",
+    "description": "触发：goal_type=regression 且 metric 含 acc/accuracy/准确率。处置：回归改报 MAE/RMSE/R²，阈值命中率只能作辅助。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "regression"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "acc"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "accuracy"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "准确率"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者在回归任务上报 accuracy：连续目标必须先离散成阈值才能算对错，阈值一换分数就变，且完全丢掉误差幅度，模型把 10.1 预测成 10.9 与预测成 30 同样算错；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 metric 字段：确认 goal_type=regression 且 metric 含 acc/准确率；要求改报 MAE 与 RMSE（写清量纲）并附 R²；若业务确需区间命中率，先固定阈值，报阈值敏感性与区间命中率，不得用 accuracy 充当回归主指标；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b03_imbalance_accuracy_only",
+    "priority": 36,
+    "group": "red_flag",
+    "description": "触发：task_use 声明不平衡/长尾且 metric 只有 accuracy，未含 F1/macro/AUC。处置：改报宏 F1、少数类召回与 PR-AUC。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "不平衡"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "imbalanced"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "长尾"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "long-tail"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "少数类"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "acc"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "accuracy"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "metric"
+                  },
+                  "sub": {
+                    "const": "准确率"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "f1"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "macro"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "auc"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "pr-auc"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者在自述不平衡的数据上只报 accuracy：多数类占比高时，全判多数类也能得到高分，少数类召回可以接近 0 而总分不降，读者会高估模型对少数类的可用性；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 task_use 的不平衡声明与 metric：报每类样本数与占比、宏平均 F1、少数类召回、PR-AUC；把主指标改为宏 F1 或 PR-AUC，并给出多数类基线的 accuracy 作对照，证明提升不是类别比例造成；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b04_ranking_rmse",
+    "priority": 37,
+    "group": "red_flag",
+    "description": "触发：goal_type=ranking 且 metric 含 rmse。处置：改报 NDCG@k/MAP/MRR，RMSE 只作辅助校准。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "ranking"
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "metric"
+              },
+              "sub": {
+                "const": "rmse"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者在排序任务上报 RMSE：排序只关心相对次序，RMSE 对分数整体平移和单调缩放都会变，两个排序完全一致的模型可以拿到不同 RMSE，评的是打分校准而非排序质量；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 goal_type=ranking 且 metric 含 rmse；要求改报 NDCG@k 与 MAP/MRR（写清 k，如 NDCG@10），固定候选集与相关性分级；RMSE 只能作辅助校准指标，主指标必须是排序指标，并报随机排序与热门排序两个地板；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b05_split_rule_missing",
+    "priority": 38,
+    "group": "red_flag",
+    "description": "触发：split_rule 缺失/空/unknown。处置：写清随机、按 sample_unit 整组或按时间前向，并报训练测试交集。",
+    "when": {
+      "or": [
+        {
+          "missing": "split_rule"
+        },
+        {
+          "field": "split_rule",
+          "eq": null
+        },
+        {
+          "field": "split_rule",
+          "eq": ""
+        },
+        {
+          "field": "split_rule",
+          "in": [
+            "unknown",
+            "未说明",
+            "n/a",
+            "none"
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者未写 split_rule：读者无法判断测试集是否与训练集同源、是否按 sample_unit 整组切分，任何指标都无法复现，也无法排除同受试者/同设备泄漏；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 split_rule 字段为空或 unknown；要求写明三类之一（随机、按 sample_unit 整组、按时间前向）并给训练:验证:测试比例与随机种子；报训练集与测试集的 sample_unit 交集数（应为 0），交集非 0 时指标降级为不可比；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b06_temporal_random_split",
+    "priority": 39,
+    "group": "red_flag",
+    "description": "触发：modality=sequence、声明时序/寿命且 split_rule 含随机，未含时间前向/滚动。处置：改时间前向或按设备整组切分。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "sequence"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "随机"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "random"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "shuffle"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "时间"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "前向"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "time"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "滚动"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "rolling"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "时序"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "时间序列"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "寿命"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "forecast"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者对时序数据做随机划分：相邻时间窗高度相关，随机切分把测试窗的邻近样本放进训练，分数来自插值而非外推，换到真正未来数据会明显下降；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 modality=sequence、split_rule 含随机且 task_use 声明时序/寿命；要求改为按时间前向切分（训练早于验证早于测试）或按设备/受试者整组切分；报切分时间点、三段样本数与测试段 MAE，并给随机划分与前向划分的同模型差值；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b07_small_sample_no_cv",
+    "priority": 40,
+    "group": "red_flag",
+    "description": "触发：n_eff<100 且 split_rule 未写交叉验证。处置：改 5 折或重复 5×2，报均值±标准差；100 为经验阈值。",
+    "when": {
+      "and": [
+        {
+          "exists": "n_eff"
+        },
+        {
+          "field": "n_eff",
+          "lt": 100
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "交叉"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "cross"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "cv"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "k折"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "折"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "重复"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "样本量不足：作者在 n_eff<100 时只做单次留出：测试集只有几十个样本，一个样本翻错就能让指标跳几个点，单次结果分不清模型差异还是切分运气；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 n_eff 与 split_rule：n_eff<100 且未写交叉验证时，要求改 5 折或重复 5×2 交叉验证，报均值±标准差与每折 n；折内按 sample_unit 分组、调参只看训练折；阈值 100 为经验值，n_eff 在 100–300 时至少报 3 个随机种子；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b08_equivariance_generic_net",
+    "priority": 41,
+    "group": "red_flag",
+    "description": "触发：prior 含等变/对称但 equivariance_used!=true。处置：写明对称群与等变层，给通用网络 vs 等变网络对照。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "等变"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "equivariance"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "对称"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "symmetry"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "field": "equivariance_used",
+            "eq": true
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者声明了等变/对称先验，但 equivariance_used 不是 true：模型若用普通 MLP/Transformer，就得靠数据学出旋转、平移或置换不变性，样本效率低，换取向/编号就掉点；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 prior 含等变/对称且 equivariance_used!=true；要求写明对称群（如 C4、E(3)、SE(3)）与所用等变层，给同划分、同参数量级的通用网络 vs 等变网络对照，报指标差；equivariance_used 置 true 前须在报告中给出实现位置与单元测试；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b09_molecule_symmetry_ignored",
+    "priority": 42,
+    "group": "red_flag",
+    "description": "触发：task_use 含分子/晶体/SMILES，且 prior 与 equivariance_used 都未覆盖对称性。处置：给群、增广与等变层证据。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "分子"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "晶体"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "crystal"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "molecule"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "SMILES"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "prior"
+                    },
+                    "sub": {
+                      "const": "对称"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "prior"
+                    },
+                    "sub": {
+                      "const": "symmetry"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "prior"
+                    },
+                    "sub": {
+                      "const": "等变"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "prior"
+                    },
+                    "sub": {
+                      "const": "equivariance"
+                    }
+                  }
+                }
+              },
+              {
+                "field": "equivariance_used",
+                "eq": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者处理分子/晶体样本却未声明或使用对称性：同一结构的旋转、平移、原子重排是同一物质，普通网络会把增强副本当不同样本，学到取向与原子编号捷径；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 task_use 含分子/晶体/SMILES 且 prior/equivariance_used 未覆盖对称性；要求给出空间群/点群或图置换群，说明用等变层还是对称性增广；做随机旋转与原子重排两组增广，报同划分指标变化；用 GNN 时须说明消息传递对置换等变；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b10_graph_nodes_iid",
+    "priority": 43,
+    "group": "red_flag",
+    "description": "触发：modality=graph 且 sample_unit 含节点/边。处置：按整图分组切分，n_eff 以图数计。",
+    "when": {
+      "and": [
+        {
+          "field": "modality",
+          "eq": "graph"
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "节点"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "node"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "边"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "sample_unit"
+                  },
+                  "sub": {
+                    "const": "edge"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者把图的节点/边当独立样本：同一张图内节点共享边与结构，随机划分会让同图节点同时进训练和测试，n_eff 被按节点数虚增，指标测到的是记忆；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 modality=graph 且 sample_unit 含节点/边；要求改按整图 graph_id 分组切分，n_eff 以图数计；报图数、每图节点/边数、训练与测试图重叠数（应为 0）；若任务必须节点级，改留一图协议并报图间方差；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b11_imbalance_no_stratify",
+    "priority": 44,
+    "group": "red_flag",
+    "description": "触发：task_use 声明不平衡且 split_rule 含随机、未分层。处置：改 StratifiedKFold，报每折类别比例；重采样/类权重一并交代。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "不平衡"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "imbalanced"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "长尾"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "少数类"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "随机"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "split_rule"
+                  },
+                  "sub": {
+                    "const": "random"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "分层"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "stratified"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "split_rule"
+                    },
+                    "sub": {
+                      "const": "stratif"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者自述类别比例极端，却按随机抽划分且未分层：某一折可能几乎没有少数类，训练折与测试折的类别比例漂移，指标方差大且不可复现；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查不平衡声明与 split_rule 含随机；要求改 StratifiedKFold 或按标签分层抽样，报每折各类比例；少数类<5% 时另报重复分层 5×5 的均值±标准差与 PR-AUC；重采样或类权重的方案与作用范围（只训练折）写进报告，并把分层键写进 split_rule；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b12_multilabel_as_single",
+    "priority": 45,
+    "group": "red_flag",
+    "description": "触发：task_use 含多标签，且 metric 只有 acc 或自述单标签。处置：逐标签 sigmoid、macro/micro F1、Hamming loss。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "多标签"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "multi-label"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "multilabel"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "多标记"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "单标签"
+                  }
+                }
+              }
+            },
+            {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "calc": {
+                        "op": "str.contains",
+                        "inputs": {
+                          "s": {
+                            "field": "metric"
+                          },
+                          "sub": {
+                            "const": "acc"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "calc": {
+                        "op": "str.contains",
+                        "inputs": {
+                          "s": {
+                            "field": "metric"
+                          },
+                          "sub": {
+                            "const": "accuracy"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "calc": {
+                        "op": "str.contains",
+                        "inputs": {
+                          "s": {
+                            "field": "metric"
+                          },
+                          "sub": {
+                            "const": "准确率"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": {
+                    "or": [
+                      {
+                        "calc": {
+                          "op": "str.contains",
+                          "inputs": {
+                            "s": {
+                              "field": "metric"
+                            },
+                            "sub": {
+                              "const": "f1"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "calc": {
+                          "op": "str.contains",
+                          "inputs": {
+                            "s": {
+                              "field": "metric"
+                            },
+                            "sub": {
+                              "const": "macro"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "calc": {
+                          "op": "str.contains",
+                          "inputs": {
+                            "s": {
+                              "field": "metric"
+                            },
+                            "sub": {
+                              "const": "hamming"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "calc": {
+                          "op": "str.contains",
+                          "inputs": {
+                            "s": {
+                              "field": "metric"
+                            },
+                            "sub": {
+                              "const": "subset"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者把多标签任务当单标签：样本可同时属于多个类，用单标签 accuracy 或 softmax 互斥输出会把标签组合压成一个，漏报的标签不计错，指标虚高；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 task_use 含多标签；要求确认输出为逐标签 sigmoid 与每标签阈值，报 macro/micro F1、每标签支持度与 Hamming loss；若仍用 acc，改报样本级 subset accuracy 并注明它不是单标签 accuracy，同时给每类阈值敏感性；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b13_label_source_unknown",
+    "priority": 46,
+    "group": "red_flag",
+    "description": "触发：goal_type=classification 且 data_provenance 未写标注来源/一致性。处置：补标注人、手册、κ/一致率与复核错标率。",
+    "when": {
+      "and": [
+        {
+          "field": "goal_type",
+          "eq": "classification"
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "标注"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "label"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "annotat"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "人工"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "专家"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "众包"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "kappa"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "一致"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者用分类标签训练，但 data_provenance 没写谁标、按什么规范标、一致性多少：标签噪声与标注者偏差会直接封顶模型性能，指标无法归因到方法；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 goal_type=classification 且 data_provenance 未写标注来源；要求补标注人/标注手册/双人一致率（Cohen's κ 或一致率%）与仲裁规则；抽 30–50 条复核并报错标率；用公开数据集时写清原标注协议与版本；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b14_no_baseline",
+    "priority": 47,
+    "group": "red_flag",
+    "description": "触发：benchmark_level 缺失/空/L0。处置：补外部或地板基线，同 split_rule、同 metric 报数值。",
+    "when": {
+      "or": [
+        {
+          "missing": "benchmark_level"
+        },
+        {
+          "field": "benchmark_level",
+          "eq": null
+        },
+        {
+          "field": "benchmark_level",
+          "eq": ""
+        },
+        {
+          "field": "benchmark_level",
+          "in": [
+            "L0",
+            "l0"
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者未申报 benchmark_level 或只标 L0：报告里没有可复现的对照结果，读者无法判断指标是超过基线、追平基线还是仅跑通，结论不可比；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 benchmark_level 缺失或 L0；要求至少复现 1 个外部基线或 1 个内部地板基线（均值/多数类/线性），在同一 split_rule、同一 metric、同一预处理下报数值；写清 baseline 名称、代码/配置出处与本案例数值；升到 L1/L2 前必须补齐；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b15_ablation_only",
+    "priority": 48,
+    "group": "red_flag",
+    "description": "触发：task_use 含消融且 benchmark_level 为 L0/缺失。处置：消融不能替代基线，补非本组公开/地板基线。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "消融"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "ablation"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "missing": "benchmark_level"
+            },
+            {
+              "field": "benchmark_level",
+              "eq": null
+            },
+            {
+              "field": "benchmark_level",
+              "eq": ""
+            },
+            {
+              "field": "benchmark_level",
+              "in": [
+                "L0",
+                "l0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者只与自身消融比：消融只回答去掉某模块会掉多少，不回答相对已有方法好不好；把“都比自己的变体差”当成 SOTA，会把容量差误读成模块贡献；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 task_use 含消融且 benchmark_level 为 L0/缺失；要求补 1 个非本组基线（公开方法复现或简单地板），与消融表同划分同指标；消融表须给全量模型与去模块模型的参数量、训练预算，避免把容量差当模块贡献；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "b16_no_simple_baseline",
+    "priority": 49,
+    "group": "red_flag",
+    "description": "触发：benchmark_level=L1/L2、task_use 声明复杂模型且未提简单基线。处置：补均值/多数类、线性、浅树三个地板。",
+    "when": {
+      "and": [
+        {
+          "field": "benchmark_level",
+          "in": [
+            "L1",
+            "L2",
+            "l1",
+            "l2"
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "深度"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "神经网络"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "Transformer"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "transformer"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "GNN"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "图神经"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "大模型"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "扩散"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "线性"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "逻辑回归"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "岭回归"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "决策树"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "随机森林"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "GBDT"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "XGBoost"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "LightGBM"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "均值"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "多数类"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "地板"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "基线"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "task_use"
+                    },
+                    "sub": {
+                      "const": "baseline"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "red_flags",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "作者在已有 L1/L2 基准上只与复杂模型比，没有均值、多数类、线性或浅树这类简单基线：无法判断收益来自任务本身可学还是模型容量，小数据上复杂模型常输给线性基线；"
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "or": [
+            {
+              "missing": "required_checks"
+            },
+            {
+              "field": "required_checks",
+              "eq": null
+            }
+          ]
+        },
+        "then": [
+          {
+            "set": "required_checks",
+            "value": {
+              "const": ""
+            }
+          }
+        ]
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "核查 task_use 声明的复杂模型族且缺少简单基线；要求在同一 split_rule 与 metric 下补 3 个地板基线（均值/多数类、逻辑回归或岭回归、浅层 GBDT），报与主模型的差值和置信区间；主模型不显著优于最强地板时，结论降级为未证明增益；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c01_run_only_no_verify",
+    "priority": 50,
+    "group": "red_flag",
+    "description": "只跑通不验证：delivery 已有交付结果，但 benchmark_level 缺失——没写明在哪条基准、哪条划分上跑通，结果就没有可核对的验证载体；跑通只证明代码不崩，不证明结论成立。",
+    "when": {
+      "and": [
+        {
+          "exists": "delivery"
+        },
+        {
+          "not": {
+            "field": "delivery",
+            "eq": null
+          }
+        },
+        {
+          "not": {
+            "field": "delivery",
+            "eq": ""
+          }
+        },
+        {
+          "or": [
+            {
+              "missing": "benchmark_level"
+            },
+            {
+              "field": "benchmark_level",
+              "eq": null
+            },
+            {
+              "field": "benchmark_level",
+              "eq": ""
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "只跑通红旗：delivery 有结果但 benchmark_level 缺失，跑通口径没落在任何基准上；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补 benchmark_level 与验证记录：写明基准与划分后跑一次对照，记录基线指标与随机种子；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c02_no_abstain_review",
+    "priority": 51,
+    "group": "red_flag",
+    "description": "无 abstain 与人工复核：task_use 声明 agent 自动执行，但 reviewer 为空——没有弃权出口也没有人复核，错动作没人拦，指标再好也不能放出去执行。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "missing": "reviewer"
+            },
+            {
+              "field": "reviewer",
+              "eq": null
+            },
+            {
+              "field": "reviewer",
+              "eq": ""
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "agent"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "Agent"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "智能体"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "无人工兜底红旗：task_use 含 agent 但 reviewer 为空，无 abstain 与人工复核回路；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补人工复核：定义 abstain 触发条件、reviewer 复核 SLA 与误动作回滚路径；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c03_provenance_untraceable",
+    "priority": 52,
+    "group": "red_flag",
+    "description": "来源不可追溯：data_provenance 里没有 DOI、URL、数据集名、库名、时间窗任一可核对出处（典型是只写“网上”），别人没法按同口径重取数据，结论不可复核。",
+    "when": {
+      "or": [
+        {
+          "missing": "data_provenance"
+        },
+        {
+          "field": "data_provenance",
+          "eq": null
+        },
+        {
+          "field": "data_provenance",
+          "eq": ""
+        },
+        {
+          "and": [
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "doi"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "DOI"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "http"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "HTTP"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "数据集"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "数据库"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "时间窗"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "采集"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "data_provenance"
+                    },
+                    "sub": {
+                      "const": "公开"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "来源红旗：data_provenance 无可核对出处（无 DOI、URL、数据集、库、时间窗）；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补 data_provenance：写 DOI 或 URL，或库名加采集时间窗与纳排标准，保证第三方能重取；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c04_single_metric",
+    "priority": 53,
+    "group": "red_flag",
+    "description": "只有单指标：结论按比较口径陈述（横向比较、优于、提升），却只有单点 metric、没有方差或置信区间——差值落在随机种子噪声里也会被当成真实收益，比较结论不可信。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "比较"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "优于"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "提升"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "超过"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "±"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "std"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "CI"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "置信"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "metric"
+                    },
+                    "sub": {
+                      "const": "区间"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "单指标红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "单指标红旗：结论是比较口径但只有单点 metric，无方差、置信区间与多种子结果；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补不确定度：同一划分跑 3 个以上种子，报 mean±std 或 95% CI，并给出与对照的差值区间；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c05_longrun_no_protocol",
+    "priority": 54,
+    "group": "red_flag",
+    "description": "长程与 Agent 无协议：task_use 是 agent 或多轮任务，但 split_rule 为空——没有 Goal 定义、心跳与超时预算、评测协议版本，长程行为换个跑法就变，结果不可复现。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "agent"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "Agent"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "智能体"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "task_use"
+                  },
+                  "sub": {
+                    "const": "多轮"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "missing": "split_rule"
+            },
+            {
+              "field": "split_rule",
+              "eq": null
+            },
+            {
+              "field": "split_rule",
+              "eq": ""
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "长程红旗：agent 或多轮任务缺 split_rule，无 Goal、心跳预算与协议版本，不可复现；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补长程协议：写 Goal 与终止条件、单步超时与心跳上限、评测协议版本号，并冻结评测环境；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c06_claim_outruns_evidence",
+    "priority": 55,
+    "group": "red_flag",
+    "description": "结论超出证据：claims 有行却没挂 evidence_id（claims_missing_evidence=true）——结论条数超过证据条数，等于用更少的证据支撑更多结论，超出部分只能算假设。",
+    "when": {
+      "and": [
+        {
+          "field": "claims_missing_evidence",
+          "eq": true
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "证据链"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "结论超证据红旗：claims 有行未挂 evidence_id，证据链不完整，结论范围大于证据范围；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "按 claim 裁范围：没有 evidence_id 的 claim 降级为假设，或在 evidence 表补一行可定位记录；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c07_no_negative_results",
+    "priority": 56,
+    "group": "red_flag",
+    "description": "无负结果记录：delivery 只写成功口径（或声称结果可比），没有失败、负结果、回退记录——失败样本被选择性丢弃，收益被系统性高估，等于只报喜不报忧。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "field": "comparable_claim",
+              "eq": true
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "交付"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "上线"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "投产"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "delivery"
+                  },
+                  "sub": {
+                    "const": "部署"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "or": [
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "失败"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "负结果"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "回退"
+                    }
+                  }
+                }
+              },
+              {
+                "calc": {
+                  "op": "str.contains",
+                  "inputs": {
+                    "s": {
+                      "field": "delivery"
+                    },
+                    "sub": {
+                      "const": "未达"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "负结果红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "负结果红旗：delivery 无失败、负结果与回退记录，只报成功口径，收益被高估；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补负结果：列出失败与退化配置及其指标，同一划分重跑并保留运行日志；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c08_pretrain_assumed",
+    "priority": 57,
+    "group": "red_flag",
+    "description": "预训练收益被无条件假设：prior 含 pretrain 或预训练，但 benchmark_level 不是 L1、L2——没有同规模从头训练的对照，收益无法归因到预训练，可能只是数据多了。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "pretrain"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "Pretrain"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "预训练"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "missing": "benchmark_level"
+            },
+            {
+              "field": "benchmark_level",
+              "eq": null
+            },
+            {
+              "field": "benchmark_level",
+              "eq": ""
+            },
+            {
+              "field": "benchmark_level",
+              "nin": [
+                "L1",
+                "L2"
+              ]
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "预训练红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "预训练红旗：prior 假设预训练收益，但无 L1 或 L2 基准与从头训练对照，收益不可归因；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补对照：同数据同 token 预算跑 from-scratch 基线，报两者差值及其置信区间；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c09_process_outcome_mixed",
+    "priority": 58,
+    "group": "red_flag",
+    "description": "过程建模与结果建模混用：prior 同时声明 process 与 outcome，两类模型共用一套指标——过程对而结果错、或结果对而过程不可执行，都看不出来，结论无法归因。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "process"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "过程"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "outcome"
+                  }
+                }
+              }
+            },
+            {
+              "calc": {
+                "op": "str.contains",
+                "inputs": {
+                  "s": {
+                    "field": "prior"
+                  },
+                  "sub": {
+                    "const": "结果"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "建模混用红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "建模混用红旗：prior 同时含 process 与 outcome，两套口径共用一套指标，结论不可归因；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "拆口径：过程指标（轨迹与中间态）与结果指标分表报告，各自写验收阈值；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c10_no_benchmark_tiers",
+    "priority": 59,
+    "group": "red_flag",
+    "description": "无 Benchmark 三层：benchmark_level 只有 format 或 L0（只在自家划分上跑），缺 L1 单数据集可比与 L2 多数据集复现——没有可对照的层级，横向比较就没有依据。",
+    "when": {
+      "and": [
+        {
+          "field": "benchmark_level",
+          "in": [
+            "format",
+            "format_only",
+            "L0",
+            "toy"
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "基准三层红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "基准三层红旗：benchmark_level 只有 format 或 L0，缺 L1 与 L2 复现层；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "补三层基准：L0 自家划分、L1 公开单数据集同划分、L2 多数据集复现，三层并列报指标；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "c11_metric_task_mismatch",
+    "priority": 60,
+    "group": "red_flag",
+    "description": "指标与任务形态不对齐：metric 与 task_use 冲突（回归或预测任务用 accuracy，分类任务用 mae，生成任务用 accuracy）——指标测的不是交付目标，数字再高也不代表能用。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "and": [
+                {
+                  "calc": {
+                    "op": "str.contains",
+                    "inputs": {
+                      "s": {
+                        "field": "task_use"
+                      },
+                      "sub": {
+                        "const": "分类"
+                      }
+                    }
+                  }
+                },
+                {
+                  "field": "metric",
+                  "in": [
+                    "mae",
+                    "MAE",
+                    "rmse",
+                    "RMSE",
+                    "mse",
+                    "MSE"
+                  ]
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "calc": {
+                        "op": "str.contains",
+                        "inputs": {
+                          "s": {
+                            "field": "task_use"
+                          },
+                          "sub": {
+                            "const": "回归"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "calc": {
+                        "op": "str.contains",
+                        "inputs": {
+                          "s": {
+                            "field": "task_use"
+                          },
+                          "sub": {
+                            "const": "预测"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "field": "metric",
+                  "in": [
+                    "acc",
+                    "ACC",
+                    "accuracy",
+                    "Accuracy",
+                    "f1",
+                    "F1",
+                    "auc",
+                    "AUC"
+                  ]
+                }
+              ]
+            },
+            {
+              "and": [
+                {
+                  "calc": {
+                    "op": "str.contains",
+                    "inputs": {
+                      "s": {
+                        "field": "task_use"
+                      },
+                      "sub": {
+                        "const": "生成"
+                      }
+                    }
+                  }
+                },
+                {
+                  "field": "metric",
+                  "in": [
+                    "acc",
+                    "ACC",
+                    "accuracy"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": {
+            "calc": {
+              "op": "str.contains",
+              "inputs": {
+                "s": {
+                  "field": "red_flags"
+                },
+                "sub": {
+                  "const": "指标错配红旗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "red_flags"
+            },
+            {
+              "const": "指标错配红旗：metric 与 task_use 形态不对齐，测的不是交付目标；"
+            }
+          ]
+        }
+      },
+      {
+        "set": "required_checks",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "required_checks"
+            },
+            {
+              "const": "换对齐指标：分类用 F1 或 AUC，回归用 MAE 或 RMSE，生成用 BLEU 或 ROUGE 加人工评分，原指标留作辅助；"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

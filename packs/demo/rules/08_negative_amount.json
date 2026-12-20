@@ -1,0 +1,13 @@
+[
+  {
+    "id": "r08_negative_amount",
+    "priority": 80,
+    "group": "guard",
+    "description": "比较 + 赋值 + 算术：负金额标记 invalid 并取绝对值",
+    "when": {"field": "amount", "lt": 0},
+    "do": [
+      {"set": "status", "value": {"const": "invalid"}},
+      {"set": "amount", "value": {"arith": "-", "args": [{"field": "amount"}]}}
+    ]
+  }
+]

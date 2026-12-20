@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行时（不入库）
+runtime/
+models/*.gguf
+models/*.bin
+tools/
+data/
+logs/
+dist/
+
+# 冒烟与临时
+.smoke-data*/
+*.log
+*.pid
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+packs/*/rules/_history/
+
+# 本地凭证（绝不入库）
+令牌.txt
+*.token
+*.pat
+token.txt

@@ -1,0 +1,28 @@
+{
+    "id":  "qwen3.5-0.8b-q8_0",
+    "file":  "models/qwen3.5-0.8b-Q8_0.gguf",
+    "sha256":  "49738991d8d1441056f9048043a518bf61ff8c83bb51eed9b621358f7797da30",
+    "size_bytes":  833590240,
+    "quant":  "Q8_0",
+    "params":  "0.8B",
+    "context":  4096,
+    "sessions_default":  4,
+    "sessions_max":  8,
+    "kv_per_token_kib":  6,
+    "runtime":  {
+                    "name":  "llama.cpp",
+                    "tag":  "b12864",
+                    "version":  "1.1.0-dev",
+                    "commit":  "2924a0e26",
+                    "asset":  "llama-b12864-bin-win-cpu-x64.zip"
+                },
+    "decode":  {
+                   "temperature":  0,
+                   "top_p":  1,
+                   "top_k":  1,
+                   "max_tokens":  512,
+                   "seed":  42
+               },
+    "source":  "https://hf-mirror.com/ggml-org/Qwen3.5-0.8B-GGUF",
+    "locked_at":  "2026-11-30T22:40:00+08:00"
+}

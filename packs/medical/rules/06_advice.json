@@ -1,0 +1,38 @@
+[
+  {
+    "id": "r50_advice",
+    "priority": 400,
+    "group": "就诊建议",
+    "description": "模型生成一句就诊建议（子体 report）",
+    "when": {
+      "and": [
+        {
+          "exists": "severity"
+        },
+        {
+          "missing": "advice"
+        }
+      ]
+    },
+    "do": [
+      {
+        "infer": {
+          "capability": "generate",
+          "persona": "report",
+          "inputs": {
+            "text": {
+              "field": "diagnosis"
+            },
+            "severity": {
+              "field": "severity"
+            },
+            "department": {
+              "field": "department"
+            }
+          },
+          "output": "advice"
+        }
+      }
+    ]
+  }
+]

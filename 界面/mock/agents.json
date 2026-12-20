@@ -1,0 +1,130 @@
+{
+  "base": {
+    "model": "qwen3.5-0.8b",
+    "quant": "Q8_0",
+    "ctx": 4096,
+    "kv_type": "q8_0",
+    "sessions_max": 4,
+    "engine_status": "unavailable"
+  },
+  "agents": [
+    {
+      "id": "judge_medical_v1",
+      "scope": "base:qwen3.5-0.8b",
+      "type": "prompt",
+      "spec": {
+        "system": "你是分诊判断题执行器，只输出 label 与 confidence。",
+        "examples": [],
+        "template": "备注：{text}\nlabel:",
+        "decode": { "temperature": 0.0 }
+      },
+      "capability": {
+        "kind": "classify",
+        "inputs": { "text": "text" },
+        "output": { "label": "text" },
+        "confidence": true,
+        "abstain": true
+      },
+      "bound_to": { "base": "qwen3.5-0.8b", "version": "1.0.0", "hash": "7c1f9a2b3d4e5f60" },
+      "guard": { "max_delta": 0.15, "cooldown_steps": 50, "confidence_threshold": 0.7 },
+      "lineage": { "created": "2026-11-30", "eval": { "acc": 0.82, "n": 120 } },
+      "g": 0.62
+    },
+    {
+      "id": "scorer_risk_v1",
+      "scope": "base:qwen3.5-0.8b",
+      "type": "hybrid",
+      "spec": {
+        "system": "对订单风险打分，0–100。",
+        "examples": [],
+        "template": "金额={amount} 区域={region}\nscore:",
+        "decode": { "temperature": 0.0 }
+      },
+      "capability": {
+        "kind": "score",
+        "inputs": { "text": "text" },
+        "output": { "score": "number" },
+        "confidence": true,
+        "abstain": true
+      },
+      "bound_to": { "base": "qwen3.5-0.8b", "version": "1.0.0", "hash": "a90c5d1e2f7b4836" },
+      "guard": { "max_delta": 0.2, "cooldown_steps": 30, "confidence_threshold": 0.6 },
+      "lineage": { "created": "2026-11-28", "eval": { "acc": 0.74, "n": 300 } },
+      "g": 0.48
+    },
+    {
+      "id": "extractor_addr_v1",
+      "scope": "base:qwen3.5-0.8b",
+      "type": "prompt",
+      "spec": {
+        "system": "从备注抽取地址，缺失则 abstain。",
+        "examples": [],
+        "template": "备注：{text}\naddr:",
+        "decode": { "temperature": 0.0 }
+      },
+      "capability": {
+        "kind": "extract",
+        "inputs": { "text": "text" },
+        "output": { "addr": "text" },
+        "confidence": true,
+        "abstain": true
+      },
+      "bound_to": { "base": "qwen3.5-0.8b", "version": "1.0.0", "hash": "3e8d4a6c9b0f1725" },
+      "guard": { "max_delta": 0.1, "cooldown_steps": 50, "confidence_threshold": 0.75 },
+      "lineage": { "created": "2026-11-29", "eval": { "acc": 0.69, "n": 64 } },
+      "g": 0.31
+    },
+    {
+      "id": "gate_region_v1",
+      "scope": "base:qwen3.5-0.8b",
+      "type": "gate",
+      "spec": {
+        "system": "区域门控：判断是否走区域专用提示。",
+        "examples": [],
+        "template": "区域：{region}\ngate:",
+        "decode": { "temperature": 0.0 }
+      },
+      "capability": {
+        "kind": "classify",
+        "inputs": { "text": "text" },
+        "output": { "label": "text" },
+        "confidence": true,
+        "abstain": true
+      },
+      "bound_to": { "base": "qwen3.5-0.8b", "version": "1.0.0", "hash": "c4b2f8e1a6d30957" },
+      "guard": { "max_delta": 0.1, "cooldown_steps": 100, "confidence_threshold": 0.8 },
+      "lineage": { "created": "2026-11-27", "eval": { "acc": 0.88, "n": 210 } },
+      "g": 0.55
+    }
+  ],
+  "g_curve": {
+    "label": "门控权重 g（mock，按步采样）",
+    "unit": "g",
+    "points": [
+      { "step": 0, "g": 0.12 },
+      { "step": 1, "g": 0.18 },
+      { "step": 2, "g": 0.27 },
+      { "step": 3, "g": 0.35 },
+      { "step": 4, "g": 0.41 },
+      { "step": 5, "g": 0.44 },
+      { "step": 6, "g": 0.52 },
+      { "step": 7, "g": 0.58 },
+      { "step": 8, "g": 0.55 },
+      { "step": 9, "g": 0.61 },
+      { "step": 10, "g": 0.66 },
+      { "step": 11, "g": 0.63 },
+      { "step": 12, "g": 0.69 },
+      { "step": 13, "g": 0.72 },
+      { "step": 14, "g": 0.68 },
+      { "step": 15, "g": 0.7 },
+      { "step": 16, "g": 0.74 },
+      { "step": 17, "g": 0.71 },
+      { "step": 18, "g": 0.76 },
+      { "step": 19, "g": 0.79 },
+      { "step": 20, "g": 0.77 },
+      { "step": 21, "g": 0.81 },
+      { "step": 22, "g": 0.8 },
+      { "step": 23, "g": 0.83 }
+    ]
+  }
+}

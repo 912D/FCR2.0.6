@@ -1,0 +1,266 @@
+[
+  {
+    "id": "r10_pneumonia",
+    "priority": 100,
+    "group": "疾病诊断",
+    "description": "咳嗽+呼吸困难+胸痛 → 肺炎（最特异，优先）",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "cough",
+          "eq": true
+        },
+        {
+          "field": "difficulty_breathing",
+          "eq": true
+        },
+        {
+          "field": "chest_pain",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "肺炎",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r11_covid",
+    "priority": 110,
+    "group": "疾病诊断",
+    "description": "发热≥37.5+咳嗽+嗅觉味觉减退 → 新冠（疑似）",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "fever",
+          "ge": 37.5
+        },
+        {
+          "field": "cough",
+          "eq": true
+        },
+        {
+          "field": "loss_of_smell_taste",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "新冠感染(疑似)",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r12_appendicitis",
+    "priority": 120,
+    "group": "疾病诊断",
+    "description": "右下腹痛+恶心 → 阑尾炎（疑似）",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "right_lower_abdominal_pain",
+          "eq": true
+        },
+        {
+          "field": "nausea",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "阑尾炎(疑似)",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r13_flu",
+    "priority": 130,
+    "group": "疾病诊断",
+    "description": "发热≥38+头痛+乏力+肌肉酸痛 → 流感",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "fever",
+          "ge": 38
+        },
+        {
+          "field": "headache",
+          "eq": true
+        },
+        {
+          "field": "fatigue",
+          "eq": true
+        },
+        {
+          "field": "muscle_ache",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "流感",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r14_gastro",
+    "priority": 140,
+    "group": "疾病诊断",
+    "description": "恶心+呕吐+腹泻+腹痛 → 急性胃肠炎",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "nausea",
+          "eq": true
+        },
+        {
+          "field": "vomiting",
+          "eq": true
+        },
+        {
+          "field": "diarrhea",
+          "eq": true
+        },
+        {
+          "field": "abdominal_pain",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "急性胃肠炎",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r15_migraine",
+    "priority": 150,
+    "group": "疾病诊断",
+    "description": "头痛+畏光+恶心 → 偏头痛",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "headache",
+          "eq": true
+        },
+        {
+          "field": "photophobia",
+          "eq": true
+        },
+        {
+          "field": "nausea",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "偏头痛",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r16_cold",
+    "priority": 160,
+    "group": "疾病诊断",
+    "description": "流鼻涕+喉咙痛 → 普通感冒（兜底）",
+    "when": {
+      "and": [
+        {
+          "missing": "diagnosis"
+        },
+        {
+          "field": "runny_nose",
+          "eq": true
+        },
+        {
+          "field": "sore_throat",
+          "eq": true
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "普通感冒",
+          "kind": "text"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r30_unknown",
+    "priority": 300,
+    "group": "兜底",
+    "description": "有症状但无任何疾病匹配 → 未明确诊断",
+    "when": {
+      "and": [
+        {
+          "field": "symptoms_provided",
+          "eq": true
+        },
+        {
+          "missing": "diagnosis"
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "diagnosis",
+        "value": {
+          "const": "未明确诊断",
+          "kind": "text"
+        }
+      }
+    ]
+  }
+]

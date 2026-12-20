@@ -1,0 +1,20 @@
+[
+  {
+    "id": "r06_vip_discount",
+    "priority": 60,
+    "group": "pricing",
+    "description": "且 + 算术 + 赋值：VIP 且金额≥1000 时在原折扣上再打八折",
+    "when": {
+      "and": [
+        {"field": "vip", "eq": true},
+        {"field": "amount", "ge": 1000}
+      ]
+    },
+    "do": [
+      {
+        "set": "discount",
+        "value": {"arith": "*", "args": [{"field": "discount"}, {"const": 0.8}]}
+      }
+    ]
+  }
+]

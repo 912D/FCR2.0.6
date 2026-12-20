@@ -1,0 +1,19 @@
+{
+  "name": "demo",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "rules": [
+    "rules/deals.json"
+  ],
+  "tables": [
+    "deals",
+    "orders"
+  ],
+  "agents": [
+    "judge_medical_v1",
+    "scorer_risk_v1",
+    "extractor_addr_v1",
+    "gate_region_v1"
+  ],
+  "ops_lock": "ops.lock"
+}

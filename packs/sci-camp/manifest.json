@@ -1,0 +1,27 @@
+{
+  "name": "sci-camp",
+  "version": "0.2.0",
+  "schema_version": "1.0.0",
+  "rules": [
+    "rules/01_missing.json",
+    "rules/02_red_flags.json",
+    "rules/03_candidates.json",
+    "rules/04_evidence.json",
+    "rules/05_verdict.json",
+    "rules/06_acceptance.json"
+  ],
+  "tables": [
+    "cases",
+    "evidence",
+    "claims",
+    "checks"
+  ],
+  "agents": [
+    "agents/extract_claim.json",
+    "agents/extract_evidence.json",
+    "agents/grade_quality.json",
+    "agents/filter/01_kind.json",
+    "agents/translate/01_claim.json"
+  ],
+  "ops_lock": "ops.lock"
+}

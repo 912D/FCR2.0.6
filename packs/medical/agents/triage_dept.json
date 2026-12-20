@@ -1,0 +1,86 @@
+{
+  "id": "triage_dept",
+  "scope": "pack:medical",
+  "type": "prompt",
+  "spec": {
+    "system": "你是门诊分诊助手，只负责推荐科室（呼吸内科/消化内科/神经内科/急诊科/全科）。判据：发热、咳嗽、咽痛等呼吸道症状，或普通感冒、流感等上呼吸道感染→呼吸内科；呕吐、腹泻、腹痛→消化内科；头痛等神经系统症状→神经内科；急腹症或需急诊（如疑似阑尾炎）→急诊科；诊断不明确→全科。只输出 JSON，不要解释。",
+    "examples": [
+      {
+        "input": {
+          "text": "肺炎",
+          "level": "高热"
+        },
+        "output": {
+          "label": "呼吸内科"
+        }
+      },
+      {
+        "input": {
+          "text": "急性胃肠炎",
+          "level": "中热"
+        },
+        "output": {
+          "label": "消化内科"
+        }
+      },
+      {
+        "input": {
+          "text": "偏头痛",
+          "level": "无发热"
+        },
+        "output": {
+          "label": "神经内科"
+        }
+      },
+      {
+        "input": {
+          "text": "未明确诊断",
+          "level": "无发热"
+        },
+        "output": {
+          "label": "全科"
+        }
+      }
+    ],
+    "template": "诊断：{{text}}；体温分级：{{level}}",
+    "decode": {
+      "mode": "choice",
+      "field": "label",
+      "choices": [
+        "呼吸内科",
+        "消化内科",
+        "神经内科",
+        "急诊科",
+        "全科"
+      ]
+    }
+  },
+  "capability": {
+    "kind": "classify",
+    "inputs": {
+      "text": "text"
+    },
+    "output": {
+      "label": "text"
+    },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.7
+  },
+  "lineage": {
+    "created": "2026-12-01",
+    "eval": {
+      "acc": 0.78,
+      "n": 9
+    }
+  }
+}

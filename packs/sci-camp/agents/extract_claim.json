@@ -1,0 +1,78 @@
+{
+  "id": "extract_claim",
+  "scope": "pack:sci-camp",
+  "type": "prompt",
+  "spec": {
+    "system": "你是科研论断抽取器。从一段 case 描述中抽出一条可核验的论断，并判定它的类型。类型只能是：性能、泛化、机制、比较、因果。只输出 JSON，不要解释。",
+    "examples": [
+      {
+        "input": {
+          "text": "我们的模型在测试集上比基线高 4 个点。"
+        },
+        "output": {
+          "claim": "模型在测试集上比基线高 4 个点",
+          "kind": "比较"
+        }
+      },
+      {
+        "input": {
+          "text": "加了等变结构后样本效率明显提升。"
+        },
+        "output": {
+          "claim": "等变结构提升样本效率",
+          "kind": "机制"
+        }
+      },
+      {
+        "input": {
+          "text": "这部分只介绍数据采集流程，没有结论。"
+        },
+        "output": {
+          "claim": "无明确论断",
+          "kind": "机制"
+        }
+      }
+    ],
+    "template": "描述：{{text}}",
+    "decode": {
+      "mode": "choice",
+      "choices": [
+        "性能",
+        "泛化",
+        "机制",
+        "比较",
+        "因果"
+      ],
+      "field": "kind"
+    }
+  },
+  "capability": {
+    "kind": "extract",
+    "inputs": {
+      "text": "text"
+    },
+    "output": {
+      "claim": "text",
+      "kind": "text"
+    },
+    "confidence": true,
+    "abstain": true
+  },
+  "bound_to": {
+    "base": "qwen3.5-0.8b-q8_0",
+    "version": "1.0.0",
+    "hash": "49738991d8d14410"
+  },
+  "guard": {
+    "max_delta": 0.15,
+    "cooldown_steps": 50,
+    "confidence_threshold": 0.45
+  },
+  "lineage": {
+    "created": "2026-12-04",
+    "eval": {
+      "acc": 0.7,
+      "n": 5
+    }
+  }
+}

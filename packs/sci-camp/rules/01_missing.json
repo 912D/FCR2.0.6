@@ -1,0 +1,589 @@
+[
+  {
+    "id": "a01_init_missing_inputs",
+    "priority": 0,
+    "group": "missing",
+    "description": "初始化字段台账 missing_inputs 为空串：所有补全规则向它做“；”拼接；仅在 missing 或 null 时触发，不覆盖已填内容。",
+    "when": {
+      "or": [
+        {
+          "missing": "missing_inputs"
+        },
+        {
+          "field": "missing_inputs",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a02_init_red_flags",
+    "priority": 1,
+    "group": "missing",
+    "description": "初始化红旗台账 red_flags 为空串：红旗规则统一用 + 追加，先置空串避免 null 参与拼接把整条台账吞掉。",
+    "when": {
+      "or": [
+        {
+          "missing": "red_flags"
+        },
+        {
+          "field": "red_flags",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "red_flags",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a03_init_required_checks",
+    "priority": 2,
+    "group": "missing",
+    "description": "初始化必查台账 required_checks 为空串：红旗与证据规则都向它追加“查什么/报什么数/落在哪个字段”。",
+    "when": {
+      "or": [
+        {
+          "missing": "required_checks"
+        },
+        {
+          "field": "required_checks",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "required_checks",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a04_init_candidate",
+    "priority": 3,
+    "group": "missing",
+    "description": "初始化候选族台账 candidate 为空串：候选规则只追加族名、不打分不排序，先置空串保证可拼接。",
+    "when": {
+      "or": [
+        {
+          "missing": "candidate"
+        },
+        {
+          "field": "candidate",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "candidate",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a05_init_verdict",
+    "priority": 4,
+    "group": "missing",
+    "description": "初始化裁决字段 verdict 为空串：先清空避免上一轮残留裁决影响本轮；注意本包裁决规则须以 verdict==\"\"（或 or[missing, ==\"\"]）为前置，不能再用 missing verdict——空串已存在，missing 恒假。",
+    "when": {
+      "or": [
+        {
+          "missing": "verdict"
+        },
+        {
+          "field": "verdict",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "verdict",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a06_init_acceptance",
+    "priority": 5,
+    "group": "missing",
+    "description": "初始化验收台账 acceptance 为空串：验收规则追加“必查项清零/红旗清零/证据链完整/复跑一致”四项结论，前置为空串才能安全拼接。",
+    "when": {
+      "or": [
+        {
+          "missing": "acceptance"
+        },
+        {
+          "field": "acceptance",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "acceptance",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a07_init_next_action",
+    "priority": 6,
+    "group": "missing",
+    "description": "初始化下一步动作 next_action 为空串：裁决与红旗规则都会写它，先置空串避免 null 传播后写不进。",
+    "when": {
+      "or": [
+        {
+          "missing": "next_action"
+        },
+        {
+          "field": "next_action",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "next_action",
+        "value": {
+          "const": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "a08_init_evidence_count",
+    "priority": 7,
+    "group": "missing",
+    "description": "初始化证据计数 evidence_count=0：即使 evidence 表还没建，证据规则也能读到 0 并据此写必查；仅在 missing 或 null 时触发。",
+    "when": {
+      "or": [
+        {
+          "missing": "evidence_count"
+        },
+        {
+          "field": "evidence_count",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "evidence_count",
+        "value": {
+          "const": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "a09_missing_goal_type",
+    "priority": 10,
+    "group": "missing",
+    "description": "六问第 1 问未填：goal_type 为空，任务形态、指标与候选族都无法确定；只登记不填 unknown，避免默认值掩盖“没申报”。",
+    "when": {
+      "or": [
+        {
+          "missing": "goal_type"
+        },
+        {
+          "field": "goal_type",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "goal_type（第 1 问）未填：请填 regression/classification/generation/ranking 之一，并写明预测对象、标签定义与单/多标签；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a10_missing_metric",
+    "priority": 11,
+    "group": "missing",
+    "description": "六问第 2 问未填：metric 为空，无法核对“指标与目标是否匹配”，也无法复算。",
+    "when": {
+      "or": [
+        {
+          "missing": "metric"
+        },
+        {
+          "field": "metric",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "metric（第 2 问）未填：请填主指标与口径（如 macro_f1 / auc / mae±sd），写清评估集来源、平均方式与判定阈值；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a11_missing_task_use",
+    "priority": 12,
+    "group": "missing",
+    "description": "六问第 3 问未填：task_use 为空，使用场景与判错代价未知，红旗严格程度无法定。",
+    "when": {
+      "or": [
+        {
+          "missing": "task_use"
+        },
+        {
+          "field": "task_use",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "task_use（第 3 问）未填：请写明谁在什么场景用、调用频率、判错代价（离线评估/在线告警/批量筛查）；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a12_missing_sample_unit",
+    "priority": 13,
+    "group": "missing",
+    "description": "六问第 4 问未填：sample_unit 为空，n_eff 按什么单位计数无法核对，独立样本数不可信。",
+    "when": {
+      "or": [
+        {
+          "missing": "sample_unit"
+        },
+        {
+          "field": "sample_unit",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "sample_unit（第 4 问）未填：请写明一个独立样本是什么（受试者/体系/批次/文档/时间窗），重复测量须先按该单位聚合；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a13_missing_n_eff",
+    "priority": 14,
+    "group": "missing",
+    "description": "六问第 4 问未填：n_eff 为空，样本量类红旗与学习曲线都无法判定；只登记不填默认值，让红旗能区分“没给 N”与“N 太小”。",
+    "when": {
+      "or": [
+        {
+          "missing": "n_eff"
+        },
+        {
+          "field": "n_eff",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "n_eff（第 4 问）未填：请填独立样本数的整数（不是文件行数/切块数）；按 sample_unit 聚合后的组数才是 n_eff；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a14_missing_modality",
+    "priority": 15,
+    "group": "missing",
+    "description": "六问第 5 问未填：modality 为空，可用算子与候选族无法确定。",
+    "when": {
+      "or": [
+        {
+          "missing": "modality"
+        },
+        {
+          "field": "modality",
+          "eq": null
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "modality（第 5 问）未填：请填主模态 table/image/text/graph/sequence 之一；多模态须写清主模态与融合方式；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a15_coarse_task_use",
+    "priority": 16,
+    "group": "missing",
+    "description": "第 3 问答了但太粗：task_use 只写任务类别（分类/回归/预测/生成），没写任务形态与使用方式，验收强度无法定。",
+    "when": {
+      "and": [
+        {
+          "exists": "task_use"
+        },
+        {
+          "field": "task_use",
+          "in": [
+            "分类",
+            "分类任务",
+            "回归",
+            "预测",
+            "生成"
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "task_use 过粗（"
+            },
+            {
+              "field": "task_use"
+            },
+            {
+              "const": "）：未写任务形态与使用方式；请补二分类/多分类/多标签/单标签，以及离线评估/在线调用/批量筛查、调用频率与判错代价；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a16_coarse_metric",
+    "priority": 17,
+    "group": "missing",
+    "description": "第 2 问答了但太粗：metric 只写“准确率/accuracy”，没写平均方式、阈值与评估集口径，指标不可复算。",
+    "when": {
+      "and": [
+        {
+          "exists": "metric"
+        },
+        {
+          "field": "metric",
+          "in": [
+            "准确率",
+            "accuracy",
+            "Accuracy",
+            "acc",
+            "ACC"
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "metric 过粗（"
+            },
+            {
+              "field": "metric"
+            },
+            {
+              "const": "）：未写口径；请补平均方式（macro/micro/weighted）、正负类定义与判定阈值、评估集来源，并报 95% CI；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a17_coarse_prior",
+    "priority": 18,
+    "group": "missing",
+    "description": "第 6 问答了但太粗：prior 只写“无/none”，但 task_use 已声明用深度模型，未说明为何不需要结构先验。",
+    "when": {
+      "and": [
+        {
+          "field": "prior",
+          "in": [
+            "无",
+            "none",
+            "None",
+            "NONE",
+            "none_known"
+          ]
+        },
+        {
+          "calc": {
+            "op": "str.contains",
+            "inputs": {
+              "s": {
+                "field": "task_use"
+              },
+              "sub": {
+                "const": "deep"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "prior 过粗（写 “"
+            },
+            {
+              "field": "prior"
+            },
+            {
+              "const": "” 却用深度模型）：请说明为何不需要结构先验（数据量/增广/预训练足以支撑），或写清用了哪种归纳偏置（symmetry/locality/mechanism）并落在哪一层/哪个损失项；"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "a18_coarse_delivery",
+    "priority": 19,
+    "group": "missing",
+    "description": "交付答了但太粗：delivery 只写“论文/报告”，没写交付物形态（预测/不确定度/解释/告警），验收无法落地。",
+    "when": {
+      "and": [
+        {
+          "exists": "delivery"
+        },
+        {
+          "field": "delivery",
+          "in": [
+            "论文",
+            "paper",
+            "报告",
+            "report"
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "missing_inputs",
+        "value": {
+          "arith": "+",
+          "args": [
+            {
+              "field": "missing_inputs"
+            },
+            {
+              "const": "delivery 过粗（"
+            },
+            {
+              "field": "delivery"
+            },
+            {
+              "const": "）：未写交付物形态；请写清交付为预测值/概率/不确定度/解释/告警阈值之一，并给输入输出字段、调用方式与验收命令；"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

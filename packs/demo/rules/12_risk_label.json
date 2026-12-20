@@ -1,0 +1,30 @@
+[
+  {
+    "id": "r12_risk_label",
+    "priority": 950,
+    "group": "risk",
+    "description": "infer 子体 demo_judge 判定风险等级，high 则转 review；B 不可用时 skip 降级而非崩溃",
+    "when": {
+      "and": [
+        {"exists": "region"},
+        {"exists": "amount"}
+      ]
+    },
+    "do": [
+      {
+        "infer": {
+          "capability": "classify",
+          "agent": "demo_judge",
+          "inputs": {"text": {"field": "region"}},
+          "output": "risk_label"
+        }
+      },
+      {
+        "if": {"field": "risk_label", "eq": "high"},
+        "then": [
+          {"set": "status", "value": {"const": "review"}}
+        ]
+      }
+    ]
+  }
+]

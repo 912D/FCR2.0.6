@@ -1,0 +1,22 @@
+{
+  "name": "medical",
+  "version": "0.1.0",
+  "schema_version": "1.0.0",
+  "rules": [
+    "rules/01_fever.json",
+    "rules/02_diagnosis.json",
+    "rules/03_urgency.json",
+    "rules/04_risk.json",
+    "rules/05_triage.json",
+    "rules/06_advice.json"
+  ],
+  "tables": [
+    "patients"
+  ],
+  "agents": [
+    "agents/triage_dept.json",
+    "agents/triage_level.json",
+    "agents/report.json"
+  ],
+  "ops_lock": "ops.lock"
+}

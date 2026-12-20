@@ -1,0 +1,104 @@
+{
+  "run": {
+    "id": "run_7f3a91c2",
+    "started_at": 1764514860.0,
+    "pack": "demo@1.0.0",
+    "status": "completed",
+    "records": 100,
+    "rules": 12,
+    "duration_ms": 3600
+  },
+  "steps": [
+    {
+      "seq": 1,
+      "rule_id": "r001_amount_grade",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "grade", "value": "S", "branch": "amount >= 50000" },
+      "state_after": { "grade": "S", "risk_score": 35, "level": null, "note": "胸痛三天，既往高血压", "label": null }
+    },
+    {
+      "seq": 2,
+      "rule_id": "r002_region_risk",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "risk_score", "value": 40, "via": "Arith(risk_score + 5)" },
+      "state_after": { "grade": "S", "risk_score": 40, "level": null, "note": "胸痛三天，既往高血压", "label": null }
+    },
+    {
+      "seq": 3,
+      "rule_id": "r005_high_risk",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "note", "value": "人工复核", "via": "Cmp(amount >= 50000)" },
+      "state_after": { "grade": "S", "risk_score": 40, "level": null, "note": "人工复核", "label": null }
+    },
+    {
+      "seq": 4,
+      "rule_id": "r006_refund_scan",
+      "action": "foreach.begin",
+      "detail": { "record_id": 2, "table": "orders", "item": "o", "limit": 20, "scanned": 6 },
+      "state_after": { "grade": "S", "risk_score": 40, "level": null, "note": "人工复核", "label": null }
+    },
+    {
+      "seq": 5,
+      "rule_id": "r006_refund_scan",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "risk_score", "value": 50, "via": "o.status == 退款 → +10" },
+      "state_after": { "grade": "S", "risk_score": 50, "level": null, "note": "人工复核", "label": null }
+    },
+    {
+      "seq": 6,
+      "rule_id": "r006_refund_scan",
+      "action": "foreach.end",
+      "detail": { "record_id": 2, "scanned": 6, "hit": 1 },
+      "state_after": { "grade": "S", "risk_score": 50, "level": null, "note": "人工复核", "label": null }
+    },
+    {
+      "seq": 7,
+      "rule_id": "r007_medical_classify",
+      "action": "skip",
+      "detail": {
+        "record_id": 2,
+        "persona": "judge_medical_v1",
+        "capability": "classify",
+        "reason": "UNAVAILABLE",
+        "fallback": "skip",
+        "note": "引擎未连接，infer 降级为 skip 并记录"
+      },
+      "state_after": { "grade": "S", "risk_score": 50, "level": null, "note": "人工复核", "label": null, "infer": "skipped" }
+    },
+    {
+      "seq": 8,
+      "rule_id": "r008_fill_level",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "level", "value": "未定", "via": "Not(Exists(level))" },
+      "state_after": { "grade": "S", "risk_score": 50, "level": "未定", "note": "人工复核", "label": null, "infer": "skipped" }
+    },
+    {
+      "seq": 9,
+      "rule_id": "r009_score_bump",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "risk_score", "value": 51, "op_id": "math.add", "op_version": "1.0.0" },
+      "state_after": { "grade": "S", "risk_score": 51, "level": "未定", "note": "人工复核", "label": null, "infer": "skipped" }
+    },
+    {
+      "seq": 10,
+      "rule_id": "r011_double_amount",
+      "action": "set",
+      "detail": { "record_id": 2, "field": "note", "value": "大额双倍", "via": "Arith(amount * 2) > 100000" },
+      "state_after": { "grade": "S", "risk_score": 51, "level": "未定", "note": "大额双倍", "label": null, "infer": "skipped" }
+    },
+    {
+      "seq": 11,
+      "rule_id": null,
+      "action": "stop",
+      "detail": { "record_id": 2, "reason": "no_change", "message": "一轮内没有字段被写 → 停止" },
+      "state_after": { "grade": "S", "risk_score": 51, "level": "未定", "note": "大额双倍", "label": null, "infer": "skipped" }
+    },
+    {
+      "seq": 12,
+      "rule_id": null,
+      "action": "finish",
+      "detail": { "status": "completed", "wrote": ["grade", "risk_score", "level", "note"], "rule_hits": 8 },
+      "state_after": { "grade": "S", "risk_score": 51, "level": "未定", "note": "大额双倍", "label": null, "infer": "skipped" }
+    }
+  ]
+}

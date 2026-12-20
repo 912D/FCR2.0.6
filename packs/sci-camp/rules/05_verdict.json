@@ -1,0 +1,240 @@
+[
+  {
+    "id": "c21_verdict_insufficient",
+    "priority": 90,
+    "group": "verdict",
+    "description": "裁决一（互斥）：missing_inputs 非空 → 信息不足，补齐后重跑。前置 missing verdict，因此三条裁决只有第一条命中的会生效；信息不全时不谈模型。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "missing": "verdict"
+            },
+            {
+              "field": "verdict",
+              "eq": ""
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "missing": "goal_type"
+            },
+            {
+              "field": "goal_type",
+              "eq": null
+            },
+            {
+              "field": "goal_type",
+              "eq": ""
+            },
+            {
+              "missing": "metric"
+            },
+            {
+              "field": "metric",
+              "eq": null
+            },
+            {
+              "field": "metric",
+              "eq": ""
+            },
+            {
+              "missing": "sample_unit"
+            },
+            {
+              "field": "sample_unit",
+              "eq": null
+            },
+            {
+              "field": "sample_unit",
+              "eq": ""
+            },
+            {
+              "missing": "n_eff"
+            },
+            {
+              "field": "n_eff",
+              "eq": null
+            },
+            {
+              "field": "n_eff",
+              "eq": ""
+            },
+            {
+              "missing": "split_rule"
+            },
+            {
+              "field": "split_rule",
+              "eq": null
+            },
+            {
+              "field": "split_rule",
+              "eq": ""
+            },
+            {
+              "missing": "leakage"
+            },
+            {
+              "field": "leakage",
+              "eq": null
+            },
+            {
+              "field": "leakage",
+              "eq": ""
+            },
+            {
+              "missing": "modality"
+            },
+            {
+              "field": "modality",
+              "eq": null
+            },
+            {
+              "field": "modality",
+              "eq": ""
+            },
+            {
+              "missing": "prior"
+            },
+            {
+              "field": "prior",
+              "eq": null
+            },
+            {
+              "field": "prior",
+              "eq": ""
+            },
+            {
+              "missing": "delivery"
+            },
+            {
+              "field": "delivery",
+              "eq": null
+            },
+            {
+              "field": "delivery",
+              "eq": ""
+            },
+            {
+              "missing": "data_provenance"
+            },
+            {
+              "field": "data_provenance",
+              "eq": null
+            },
+            {
+              "field": "data_provenance",
+              "eq": ""
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "verdict",
+        "value": {
+          "const": "insufficient_evidence"
+        }
+      },
+      {
+        "set": "next_action",
+        "value": {
+          "const": "按 missing_inputs 逐条补齐六问（缺哪项补哪项），补齐后重跑本规则包再裁决；"
+        }
+      }
+    ]
+  },
+  {
+    "id": "c22_verdict_red_first",
+    "priority": 91,
+    "group": "verdict",
+    "description": "裁决二（互斥）：六问齐但 red_flags 非空 → 先处理红旗，再谈模型。红旗未清零前不进入基线，避免拿未验证的数选模型；前置 missing verdict 保证只生效一次。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "missing": "verdict"
+            },
+            {
+              "field": "verdict",
+              "eq": ""
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "field": "red_flags",
+              "ne": ""
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "verdict",
+        "value": {
+          "const": "red_flags_present"
+        }
+      },
+      {
+        "set": "next_action",
+        "value": {
+          "const": "按 red_flags 逐条核销对应 required_checks（每条附证据），红旗清零后重跑裁决；"
+        }
+      }
+    ]
+  },
+  {
+    "id": "c23_verdict_baseline",
+    "priority": 92,
+    "group": "verdict",
+    "description": "裁决三（互斥）：六问齐、红旗清零 → 可进基线，先建地板。兜底条只以 missing verdict 为前提，其余情况已被前两条排除，所以三条严格互斥。",
+    "when": {
+      "and": [
+        {
+          "or": [
+            {
+              "missing": "verdict"
+            },
+            {
+              "field": "verdict",
+              "eq": ""
+            }
+          ]
+        },
+        {
+          "or": [
+            {
+              "missing": "red_flags"
+            },
+            {
+              "field": "red_flags",
+              "eq": ""
+            }
+          ]
+        }
+      ]
+    },
+    "do": [
+      {
+        "set": "verdict",
+        "value": {
+          "const": "baseline_eligible"
+        }
+      },
+      {
+        "set": "next_action",
+        "value": {
+          "const": "先建地板基线（均值、阈值规则、上一版模型）并冻结划分与随机种子，再谈模型升级；"
+        }
+      }
+    ]
+  }
+]

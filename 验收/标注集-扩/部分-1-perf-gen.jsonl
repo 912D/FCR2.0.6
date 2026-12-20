@@ -1,0 +1,40 @@
+{"id":"e-perf-01","text":"该分割网络在内部验证集上取得 0.892 的 Dice 系数。","label":"性能","abstain":false,"why":"只报自身分割精度，未与其他方法作对照。","difficulty":"easy"}
+{"id":"e-perf-02","text":"该中文情感分类器在评测语料上的 F1 分数为 91.4%。","label":"性能","abstain":false,"why":"F1 是本分类器自身的绝对评估指标。","difficulty":"easy"}
+{"id":"e-perf-03","text":"该语音识别系统在安静环境下的字错误率为 3.9%。","label":"性能","abstain":false,"why":"字错误率反映自身识别水平，没有对比对象。","difficulty":"easy"}
+{"id":"e-perf-04","text":"本推荐模型的离线 AUC 为 0.826，召回率为 0.614。","label":"性能","abstain":false,"why":"AUC 与召回率均为自身离线评测的绝对数值。","difficulty":"easy"}
+{"id":"e-perf-05","text":"训练结束后，该强化学习智能体的平均回合回报达到 487.6。","label":"性能","abstain":false,"why":"回报数值只描述该智能体自身的训练结果。","difficulty":"easy"}
+{"id":"e-perf-06","text":"在电力负荷预测任务上，本模型的平均绝对误差为 12.4 千瓦时。","label":"性能","abstain":false,"why":"平均绝对误差是本模型自身的预测精度指标。","difficulty":"easy"}
+{"id":"e-perf-07","text":"该蛋白质功能预测网络在评估集上的 AUC 达到 0.934。","label":"性能","abstain":false,"why":"AUC 数值直接来自本网络的评估结果，无比较。","difficulty":"easy"}
+{"id":"e-perf-08","text":"整个检测网络只包含 260 万个可训练参数，模型体积为 18 MB。","label":"性能","abstain":false,"why":"参数量和体积都是自身紧凑性的直接数字。","difficulty":"easy"}
+{"id":"e-perf-09","text":"单张高清图像在本模型上的端到端推理耗时仅为 18 毫秒。","label":"性能","abstain":false,"why":"只报告自身单张推理耗时，不涉及快慢对比。","difficulty":"easy"}
+{"id":"e-perf-10","text":"部署到单块加速卡后，该服务每秒可处理 1200 个请求。","label":"性能","abstain":false,"why":"每秒请求数是自身吞吐能力的绝对量。","difficulty":"easy"}
+{"id":"e-perf-11","text":"训练这个百亿参数模型一共消耗了 37 千瓦时的电力。","label":"性能","abstain":false,"why":"训练耗电量是方法自身效率开销的度量。","difficulty":"medium"}
+{"id":"e-perf-12","text":"该模型在推理阶段的显存占用峰值为 2.3 GB。","label":"性能","abstain":false,"why":"显存峰值只说明本模型自身的资源需求。","difficulty":"easy"}
+{"id":"e-perf-13","text":"处理一段十秒长的音频，本方法需要 1.8 GFLOPs 的计算量。","label":"性能","abstain":false,"why":"单次处理的浮点运算量属于自身计算开销。","difficulty":"medium"}
+{"id":"e-perf-14","text":"该目标检测器在公开评测集上的 mAP 达到 47.3%。","label":"性能","abstain":false,"why":"mAP 是该检测器自身精度的绝对报告。","difficulty":"easy"}
+{"id":"e-perf-15","text":"该翻译系统在本次评测中的 BLEU 分数为 32.7。","label":"性能","abstain":false,"why":"BLEU 分数只是本系统自身翻译质量的数值。","difficulty":"easy"}
+{"id":"e-perf-16","text":"该图像分类网络的 Top-1 准确率为 85.6%，Top-5 准确率为 97.2%。","label":"性能","abstain":false,"why":"两个准确率均为自身分类结果的绝对值。","difficulty":"easy"}
+{"id":"e-perf-17","text":"本检索模型返回的前一百条结果中，正确文档的召回率达到 0.93。","label":"性能","abstain":false,"why":"前一百条中的召回率是自身检索效果的绝对指标。","difficulty":"hard"}
+{"id":"e-perf-18","text":"量化后导出的模型文件体积为 4.7 兆字节。","label":"性能","abstain":false,"why":"模型文件体积反映自身部署成本，无比较。","difficulty":"easy"}
+{"id":"e-perf-19","text":"在八块加速卡上，该方法的完整训练在 14 小时内结束。","label":"性能","abstain":false,"why":"训练时长报告的是自身效率，未与其他方案对照。","difficulty":"medium"}
+{"id":"e-perf-20","text":"该心电异常检测算法在测试片段上的敏感度达到 96.2%。","label":"性能","abstain":false,"why":"敏感度是自身算法在该任务上的绝对表现数字。","difficulty":"easy"}
+{"id":"e-gen-01","text":"将可见光下训练的行人检测器用于热成像画面，平均精度降至 41.2%。","label":"泛化","abstain":false,"why":"训练域与热成像不同，属于跨域场景下的精度表现。","difficulty":"medium"}
+{"id":"e-gen-02","text":"遇到训练语料里从未收录的法律术语时，模型抽取结果的 F1 为 62.3%。","label":"泛化","abstain":false,"why":"从未收录的术语属于未见输入，考察分布外抽取能力。","difficulty":"medium"}
+{"id":"e-gen-03","text":"在含噪声信道录制的方言语音上，识别系统的字错误率升至 19.7%。","label":"泛化","abstain":false,"why":"录制信道和方言都与常规场景不同，属于跨域识别表现。","difficulty":"medium"}
+{"id":"e-gen-04","text":"在分布外的新用户群体上，推荐模型的点击率为 1.8%。","label":"泛化","abstain":false,"why":"分布外的新用户群体是泛化评估场景。","difficulty":"easy"}
+{"id":"e-gen-05","text":"把策略网络迁移到摩擦系数不同的仿真环境后，回合回报下降了三成。","label":"泛化","abstain":false,"why":"仿真动力学发生变化后的策略迁移属于跨域表现。","difficulty":"medium"}
+{"id":"e-gen-06","text":"用电力负荷数据训练的预测器放到交通流量数据上，误差明显变大。","label":"泛化","abstain":false,"why":"从电力到交通的数据领域变化属于跨域泛化。","difficulty":"medium"}
+{"id":"e-gen-07","text":"在训练时从未出现过的蛋白质家族上，结构预测的 TM-score 为 0.71。","label":"泛化","abstain":false,"why":"未见过的蛋白质家族是泛化意义上的新类别。","difficulty":"hard"}
+{"id":"e-gen-08","text":"长尾类别仅占标注总量的百分之一，模型对它们的召回率仍有 0.63。","label":"泛化","abstain":false,"why":"句子明确聚焦长尾类别上的召回情况。","difficulty":"easy"}
+{"id":"e-gen-09","text":"面对分布外样本时，这个异常检测器的 AUROC 达到 0.91。","label":"泛化","abstain":false,"why":"评估对象明确是分布外样本的检测表现。","difficulty":"easy"}
+{"id":"e-gen-10","text":"仅凭每个新类别五张标注图片，分类器对它们的识别准确率就达到 68%。","label":"泛化","abstain":false,"why":"每类仅五个样本迁移到新类别，属于小样本泛化。","difficulty":"medium"}
+{"id":"e-gen-11","text":"在一个刚采集完成、此前从未使用过的眼底影像数据集上，分割 Dice 为 0.78。","label":"泛化","abstain":false,"why":"此前未用过的数据集正是泛化所要考察的。","difficulty":"easy"}
+{"id":"e-gen-12","text":"从仿真驾驶画面切换到真实雨天道路后，检测器的召回率跌至 52%。","label":"泛化","abstain":false,"why":"仿真到真实雨天是典型的跨域泛化测试。","difficulty":"easy"}
+{"id":"e-gen-13","text":"在零样本设定下，模型对未见类别的识别准确率为 73.5%。","label":"泛化","abstain":false,"why":"未见类别的零样本识别是泛化设定。","difficulty":"easy"}
+{"id":"e-gen-14","text":"在存在传感器噪声的分布偏移数据上，分类器的精度为 66.1%。","label":"泛化","abstain":false,"why":"分布偏移数据上的精度属于分布外表现。","difficulty":"medium"}
+{"id":"e-gen-15","text":"在多家未参与训练的医院所提供的数据源上，模型的 AUC 平均为 0.804。","label":"泛化","abstain":false,"why":"来自新医院的数据源属于未见分布，考察跨域泛化。","difficulty":"medium"}
+{"id":"e-gen-16","text":"对于那些出现频率极低的长尾商品，推荐系统的命中率达到 12.4%。","label":"泛化","abstain":false,"why":"长尾商品上的命中率属于长尾场景表现。","difficulty":"easy"}
+{"id":"e-gen-17","text":"对训练集中没有出现过的说话人，声纹系统的等错误率为 6.9%。","label":"泛化","abstain":false,"why":"训练中没出现过的说话人是分布外对象。","difficulty":"easy"}
+{"id":"e-gen-18","text":"将该分子模型用于训练时未见过的化学官能团，性质预测的误差有所上升。","label":"泛化","abstain":false,"why":"未见官能团上的预测误差属于新类别泛化。","difficulty":"hard"}
+{"id":"e-gen-19","text":"在分布外问句构成的测试集合上，阅读理解模型答对了其中的 54.6%。","label":"泛化","abstain":false,"why":"问句来自分布外测试集合，属于分布外表现。","difficulty":"easy"}
+{"id":"e-gen-20","text":"仅用十个带标注样本微调，模型就适应了新数据集里的少见工况。","label":"泛化","abstain":false,"why":"十样本微调后适应新数据集，属于小样本迁移泛化。","difficulty":"medium"}

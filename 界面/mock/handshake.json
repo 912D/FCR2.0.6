@@ -1,0 +1,48 @@
+{
+  "protocol_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "pack_version": "1.0.0",
+  "core_version": "0.1.0-m1",
+  "contract_version": "1.0.0",
+  "engine": {
+    "status": "unavailable",
+    "code": "UNAVAILABLE",
+    "detail": "命名管道未连接：未找到 MixAI-Engine.exe（mock 数据，不发起真实连接）",
+    "checked_at": "2026-11-30T22:30:00+08:00",
+    "retries": 3,
+    "backoff": "0.5s / 1s / 2s",
+    "degraded": "pure 路径照常；infer 降级为 skip 并记入 trace"
+  },
+  "version_checks": [
+    { "name": "protocol_version", "local": "1.0.0", "remote": "1.0.0", "rule": "主版本必须相等", "ok": true },
+    { "name": "schema_version", "local": "1.0.0", "remote": "1.0.0", "rule": "等于 CONTRACT_VERSION 主版本", "ok": true },
+    { "name": "pack_version", "local": "1.0.0", "remote": "1.0.0", "rule": "与 schema 匹配", "ok": true }
+  ],
+  "ops_lock": {
+    "count": 18,
+    "pure": 14,
+    "weighted": 4,
+    "hash": "9f2c4b7e1a8d3056"
+  },
+  "model": {
+    "file": "qwen3.5-0.8b-Q8_0.gguf",
+    "sha256": "e3b0c44298fc1c14…9b8f",
+    "quant": "Q8_0",
+    "ctx": 4096,
+    "kv_type": "q8_0",
+    "sampling": { "temperature": 0.0, "top_p": 1.0, "seed": 42 },
+    "llama_cpp": "b4821"
+  },
+  "rpc_methods": [
+    { "method": "handshake", "desc": "返回协议/schema/ops/引擎版本", "owner": "A4" },
+    { "method": "session.open", "desc": "开会话（含上限判定）", "owner": "A4" },
+    { "method": "session.close", "desc": "关会话并释放 KV", "owner": "A4" },
+    { "method": "session.snapshot", "desc": "导出会话快照", "owner": "A4" },
+    { "method": "session.restore", "desc": "凭快照重建会话", "owner": "A4" },
+    { "method": "op.call", "desc": "调算子（pure 本地，weighted 走 B）", "owner": "A4 stub" },
+    { "method": "infer", "desc": "判断题入口，返回 label/confidence/abstain 或 unavailable", "owner": "A4 stub" },
+    { "method": "ping", "desc": "保活", "owner": "A4" }
+  ],
+  "error_codes": ["NOT_FOUND", "INVALID", "VERSION_MISMATCH", "UNAVAILABLE", "BUSY", "INTERNAL"],
+  "frame": "Content-Length: N\\r\\n\\r\\n<utf8 json>（示例：\\r\\n 为 CRLF 转义）"
+}
