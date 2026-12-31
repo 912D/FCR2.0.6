@@ -1,73 +1,83 @@
-# FCR2.0.6（MixAI 2.0.6）· 源码运行版 / Demo
+**English** | [简体中文](README.zh-CN.md)
 
-> 本地优先的「规则引擎 + 小模型子体」工作台。**模型只做自然语言 → 标签/字段的翻译，判定由 87 条刚性规则执行。**
-> 版本：core **2.5.0** / contract 1.0.3 / engine 0.2.5 / schema 1.0.0 · 2026-12-20
+# FCR 2.0.6 (MixAI 2.0.6) · source runnable demo
 
-## 架构总览（先看这个）
+> A local-first **rule engine + small-model sub-agents** workbench.
+> **The model only translates natural language into labels/fields; the verdict is made by 87 deterministic rules.**
+> version: core **2.5.0** / contract 1.0.3 / engine 0.2.5 / schema 1.0.0 · 2026-12-20
 
-📄 **[MixAI-2.0.6-架构总览.pdf](架构/MixAI-2.0.6-架构总览.pdf)** —— 12 页：四层结构、母体/子体绑定、三链（感知 / 判定 / 输出）、双母体与四档、输出链与判定记录 v1、标签词典、**2.5.0 读文档入口（上传 PDF/Word → 预填 12 字段 → 人确认 → 现有规则）**、接口与评测口径。
+## Architecture first
 
-配套文档：
+📄 **[MixAI 2.0.6 — Architecture Overview (PDF, 12 pages, Chinese)](架构/MixAI-2.0.6-架构总览.pdf)** — four layers, base model / sub-agent binding, three chains (perception → decision → output), two local base models and four modes, output chain and verdict record v1, label dictionary, **the 2.5.0 "Read document" entry**, API and evaluation.
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：机制层说明（字段、状态、接口形状、失败语义）
-- [docs/known-issues.md](docs/known-issues.md)：已知问题
-- [本次改动-FCR2.0.6.md](本次改动-FCR2.0.6.md)：这一版改了什么（读文档）、怎么回滚
-- [验收/README.md](验收/README.md)：验收脚本、标注规范、140 条标注集与评测报告（可复跑）
+Also read:
 
-## 2.5.0 新增：读文档
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [English](docs/ARCHITECTURE.en.md) — mechanism-level notes (fields, state, API shapes, failure semantics)
+- [docs/known-issues.md](docs/known-issues.md) · [English](docs/known-issues.en.md) — known issues, newest first
+- [docs/CHANGES-2.0.6.md](docs/CHANGES-2.0.6.md) · [中文](本次改动-FCR2.0.6.md) — what changed in this release, and how to roll back
+- [验收/README.md](验收/README.md) — acceptance scripts, annotation spec, a 140-item labeled set and evaluation reports (re-runnable; Chinese)
 
-工作台侧栏 **02 读文档**：上传 PDF / DOCX / TXT / MD → 本地解析（PDF: pypdf；DOCX: zip+XML）→ 4B 逐块预填 12 个字段候选（每个候选带**逐字引用 + 页号**，quote 必须逐字出现在文本里，否则丢弃）→ 你确认 → 写入 `cases` → 现有 87 条规则判定。
+> Gitee mirror / releases: <https://gitee.com/shuntian-deng/FCR2.0.6>
 
-新 API：`POST /api/docs/upload`、`GET /api/docs`、`GET /api/docs/<id>`、`POST /api/docs/extract`、`POST /api/docs/delete`；新模块 `src/mixai/docs.py`。**没有改** engine / pipeline / runner / rules / ui_shapes；模型只抽字段，verdict 只来自规则。
+## New in 2.5.0: Read document
 
-## 这个 demo 有什么
+Workbench sidebar **02 读文档 (Read document)**: upload PDF / DOCX / TXT / MD → local parsing (PDF via pypdf; DOCX via zip+XML) → a 4B model pre-fills **12 field candidates**, each with a **verbatim quote + page number** (a quote must literally occur in the chunk or it is dropped) → you confirm → write to `cases` → the existing 87 rules judge.
 
-| 目录 | 内容 |
+- New API: `POST /api/docs/upload`, `GET /api/docs`, `GET /api/docs/<id>`, `POST /api/docs/extract`, `POST /api/docs/delete`
+- New module: `src/mixai/docs.py`; new panel `02 读文档`
+- Not changed: engine / pipeline / runner / rules / ui_shapes. The model only extracts fields; the verdict only comes from rules.
+- Limits: no OCR for scanned PDFs; first 8 chunks only; field candidates only (claims/evidence extraction is v1).
+
+## What this demo contains
+
+| Path | What |
 |---|---|
-| `src/mixai/` | 后端：`app` · `pipeline` · `runner` · `docs`（读文档）· `engine/` · `rules/` · `ops/` · `db/` · `dlc/` · `pack/` · `cli/` |
-| `packs/sci-camp/` | 内容包：87 条规则、4 张业务表、5 个子体、`modes.json`（四档）、`labels.json`、`ops.lock` |
-| `界面/` | 八个面板（问一句 / 读文档 / 内容包 / 规则编辑器 / 数据 / 运行 / 能力 / 诊断） |
-| `规则工坊/` | 两个单文件编辑器 + `标签词典.html` |
-| `dlc/qwen4b/` | 4B 升级包**清单**（不含权重） |
-| `models/MODEL.lock` | 母体指纹（**不含 gguf**） |
-| `样例文档/` | 一份 ML 实验设计方案（DOCX），上传测试用 |
-| `验收/` | verify.ps1（A1–A16）、smoke、batch_eval.py、标注规范、标注集-20/140、评测报告 |
+| `src/mixai/` | Backend: `app` · `pipeline` · `runner` · `docs` (read document) · `engine/` · `rules/` · `ops/` · `db/` · `dlc/` · `pack/` · `cli/` |
+| `packs/sci-camp/` | Content pack: 87 rules, 4 business tables, 5 sub-agents, `modes.json` (four modes), `labels.json`, `ops.lock` |
+| `界面/` | Eight panels (UI text is Chinese): Ask · Read document · Content pack · Rule editor · Data · Run · Capabilities · Diagnostics |
+| `规则工坊/` | Two single-file rule editors + `标签词典.html` (label dictionary editor) |
+| `dlc/qwen4b/` | 4B upgrade pack **manifest** (no weights) |
+| `models/MODEL.lock` | Base-model fingerprint (no `.gguf`) |
+| `样例文档/` | A sample ML experiment design (DOCX) for upload tests |
+| `验收/` | verify.ps1 (A1–A16), smoke, batch_eval.py, annotation spec, label sets 20/140, evaluation reports |
 
-## 这个 demo 没有什么（有意）
+## What this demo does NOT include (on purpose)
 
-- **不含模型权重**（0.8B 833 MB、4B 3.03 GB）、**不含内置 Python 运行时**、**不含 llama-server 二进制**；
-- 因此本仓库**不能双击就跑**。要跑起来请用成品包，或自行准备 Python 3.12 + `llama-server`（build 12864），把权重放到 `models/`。
+- **No model weights** (0.8B 833 MB, 4B 3.03 GB), **no bundled Python runtime**, **no llama-server binaries**;
+- So this repository is **not runnable by double-click**. To run: use the deliverable package, or bring your own Python 3.12 + `llama-server` (build 12864) and put weights under `models/`.
 
-## 设计不变量
+## Design invariants
 
-1. **母体/子体分离**：母体是只读的 gguf + 推理契约；子体是提示词/解码/门控/绑定，不占权重。
-2. **规则库与数据库分离**：规则是 `rules/*.json` 文本（可 diff、可评审）；SQLite 只存记录与运行轨迹。
-3. **数据不出本机**：推理走本地 `llama-server`，无远程 API 调用路径。
-4. **可核验、可审计**：每条判定带 `verdict_code / steps / confidence_source / mode / tier_used`，`runs`+`steps` 可回放。
-5. **分层只通过 HTTP 与文件通信**：接口层 / 角色层 / 引擎层 / 内容层。
+1. **Base model / sub-agent separation** (母体/子体): a base model is a read-only GGUF + inference contract; a sub-agent is prompt/decoding/guard/binding and carries no weights.
+2. **Rules ≠ database**: rules are `rules/*.json` text (diffable, reviewable); SQLite stores only records and run traces.
+3. **Data never leaves this machine**: inference goes through a local `llama-server`; there is no remote-API path.
+4. **Verifiable, auditable**: every verdict carries `verdict_code / steps / confidence_source / mode / tier_used`; `runs` + `steps` can be replayed.
+5. **Layers talk only through HTTP and files**: interface / role / engine / content layer.
 
-## 关键数字（本机实测）
+## Key numbers (measured locally)
 
-| 项 | 值 |
+| Item | Value |
 |---|---|
-| 0.8B 单条 / 内存 | 0.52 s / 1.25 GB |
-| 4B 单条 / 内存 | 1.7–2.1 s（长输出 3.2–5.5 s）/ 4.72 GB |
-| 双常驻 | 5.97 GB |
-| 140 条评测 acc_ok | fast 0.426；quality 0.908；词典+examples **0.941** |
-| 读文档（4B） | 448 字 DOCX：1 块、约 46–58 s、12 字段全中 |
+| 0.8B, one call / memory | 0.52 s / 1.25 GB |
+| 4B, one call / memory | 1.7–2.1 s (long output 3.2–5.5 s) / 4.72 GB |
+| both resident | 5.97 GB |
+| 140-item evaluation, acc_ok | fast 0.426; quality 0.908; dictionary+examples **0.941** |
+| Read document (4B) | 448-char DOCX: 1 chunk, ~46–58 s, 12/12 fields |
 
-## 版本谱系
+## Version lineage
 
-| 版本 | 仓库 / tag | 说明 |
+| Version | Repo / tag | Notes |
 |---|---|---|
-| FCR 1.0 / 1.1 | `shuntian-deng/fcr` | 规则包格式 + JS 参考引擎 + 领域规则包 |
-| 2.0.0-beta / 2.0.0 | `shuntian-deng/fcr-mix-ai` | Python 重写；规则 / 算子 / 小模型三层 |
-| 2.0.2 / 2.0.3 | `shuntian-deng/mixai` | 产品化、0.8B 子体、规则工坊 |
-| 2.0.4 / 2.1.x / 2.2.0 | 内部迭代（无独立 tag） | 置信度实测、单进程 + DLC、四层四档 |
-| **2.3.0** / FCR2.0.4 | 本仓库 tag `v2.3.0` | 输出链（判定记录 v1）、标签词典、verdict_code |
-| **2.4.0** / FCR2.0.5 | 本仓库 tag `v2.4.0` | 标注集 140、词典 examples 进提示词、bound_to 可开关校验 |
-| **2.5.0** / FCR2.0.6 | 本仓库 tag `v2.5.0` | 读文档入口：PDF/Word → 12 字段候选（带引用）→ 人确认 → 现有规则 |
+| FCR 1.0 / 1.1 | `shuntian-deng/fcr` | rule-pack format + JS reference engine + domain packs |
+| 2.0.0-beta / 2.0.0 | `shuntian-deng/fcr-mix-ai` | Python rewrite; rules / operators / small model (three layers) |
+| 2.0.2 / 2.0.3 | `shuntian-deng/mixai` | productization, 0.8B sub-agent, rule workshop |
+| 2.0.4 / 2.1.x / 2.2.0 | internal rounds (no separate tag) | measured confidence, single process + DLC, four layers and four modes |
+| **2.3.0** / FCR2.0.4 | tag `v2.3.0` | output chain (verdict record v1), label dictionary, verdict_code |
+| **2.4.0** / FCR2.0.5 | tag `v2.4.0` | labeled set 140, dictionary examples in the prompt, switchable bound_to check |
+| **2.5.0** / FCR2.0.6 | tag `v2.5.0` | Read document: PDF/Word → 12 field candidates (with quotes) → human confirm → existing rules |
 
-## 许可
+## License
 
-MIT，版权与再分发条件见 [LICENSE](LICENSE)；第三方组件（Qwen 模型、llama.cpp、pypdf 等）来源与许可见 [NOTICE.md](NOTICE.md)。
+MIT — see [LICENSE](LICENSE). Third-party components (Qwen models, llama.cpp, pypdf, …): sources and licenses in [NOTICE.md](NOTICE.md) and [NOTICE.en.md](NOTICE.en.md).
+
+*(This repository is a source-only demo. The Chinese UI and Chinese architecture documents are original; English translations are provided for the main documents.)*
